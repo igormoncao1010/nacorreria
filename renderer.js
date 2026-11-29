@@ -189,13 +189,14 @@ function district(i,j,seed,worldSeed) {
     return m;
   }
   for(let iz=0;iz<2;iz++) for(let ix=0;ix<2;ix++) {
-    const id=ix+iz*2, x=20+ix*20,z=20+iz*20;
+    const id=ix+iz*2,irregular=region===3;
+    const x=20+ix*20+(irregular?(rnd(id,31)-.5)*9:0),z=20+iz*20+(irregular?(rnd(id,32)-.5)*8:0);
     const facility=id===1?landmark:'';
-    const w=13+rnd(id,1)*5,l=13+rnd(id,2)*5;
+    const w=(irregular?10:13)+rnd(id,1)*(irregular?9:5),l=(irregular?9:13)+rnd(id,2)*(irregular?10:5);
     if(landmark.includes('AEROPORTO')&&id>1)continue;
-    if(region===3 && id>1)continue;
+    if(region===3 && id>1 && rnd(id,33)>.42)continue;
     if(region===5 && id>1)continue;
-    const stories=facility.includes('AEROPORTO')?2:facility.includes('ESCOLA')?2:facility.includes('HOSPITAL')?4:facility.includes('SHOPPING')?3:region===0?5+Math.floor(rnd(id,3)*11):region===4?2+Math.floor(rnd(id,3)*3):region===5?2:1+Math.floor(rnd(id,3)**1.6*5),h=3.4*stories;
+    const stories=facility.includes('AEROPORTO')?2:facility.includes('ESCOLA')?2:facility.includes('HOSPITAL')?4:facility.includes('SHOPPING')?3:region===0?5+Math.floor(rnd(id,3)*11):region===3?1+Math.floor(rnd(id,3)*2):region===4?2+Math.floor(rnd(id,3)*3):region===5?2:1+Math.floor(rnd(id,3)**1.6*5),h=3.4*stories;
     const wall=facility.includes('HOSPITAL')?'#dfe8e6':facility.includes('ESCOLA')?'#e2c893':facility.includes('SHOPPING')?'#91afb8':facility.includes('AEROPORTO')?'#b5c6c6':walls[Math.floor(rnd(id,4)*walls.length)], shop=shops[Math.floor(rnd(id,5)*shops.length)];
     box(x,.26,z,w,h,l,wall);
     if(facility.includes('HOSPITAL')){

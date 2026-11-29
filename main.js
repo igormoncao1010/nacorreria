@@ -1,6 +1,8 @@
 import {fresh,restore,tick,action,offer,route} from './sim.js';
 import {draw} from './renderer.js';
 import {createRoom,joinRoom,leaveRoom,syncRoom,roomInfo,resumeRoom,execRoomAction,pollSocial,sendSocial} from './network.js';
+import {interiorPoisAt} from './places.js';
+import {regionAt,nearestHub} from './regions.js';
 const $=s=>document.querySelector(s), panel=$('#panel'), body=$('#body');
 const localAccess=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 let authenticated=localAccess,accountName='';
@@ -108,6 +110,8 @@ function renderPhone(){
   }else if(phoneTab==='route'){
     add('h3','Navegação');add('p',state.target?state.target.label:'Aceite um pedido para ver a rota.');
     const canvas=add('canvas','','phone-map');canvas.width=canvas.height=320;map(canvas,1.5);
+    const hereX=Math.floor(state.x/60),hereZ=Math.floor(state.z/60),interiorPois=regionAt(hereX,hereZ,state.seed)===3?interiorPoisAt(state.seed,hereX,hereZ):[];
+    if(interiorPois.length)add('p',interiorPois.map(point=>point.icon+' '+point.label).join(' · '),'phone-poi-list');
     if(state.target)add('p','Siga a linha verde até o marcador laranja.','phone-muted');
   }else if(phoneTab==='apps'){
     renderApps(content,add);
@@ -323,8 +327,28 @@ function worlds(){open('Meus mundos');for(const [id,s] of Object.entries(slots))
 const name=field('Nome do personagem',''),seed=field('Seed do mundo','Vila Aurora');button('Criar mundo',()=>{slot='w'+Date.now();state=fresh(seed.value.trim()||'Vila Aurora',name.value.trim()||'Entregador');enter()});
 button('Importar backup',()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{try{const s=restore(await i.files[0].text());slot='w'+Date.now();state=s;enter()}catch{alert('Arquivo de mundo inválido.')}};i.click()})}
 function backup(){const url=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='na-correria-mundo.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function map(canvas,scale){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,X=x=>w/2+(x-state.x)*scale,Y=z=>h/2-(z-state.z)*scale;c.fillStyle='#82916f';c.fillRect(0,0,w,h);c.fillStyle='#424c47';for(let x=Math.floor((state.x-w/2/scale)/60)*60;x<state.x+w/2/scale+10;x+=60)c.fillRect(X(x-8),0,16*scale,h);for(let z=Math.floor((state.z-h/2/scale)/60)*60;z<state.z+h/2/scale+10;z+=60)c.fillRect(0,Y(z+8),w,16*scale);if(state.target){c.strokeStyle='#deef60';c.lineWidth=3;c.beginPath();route(state,state.target).forEach((p,i)=>i?c.lineTo(X(p.x),Y(p.z)):c.moveTo(X(p.x),Y(p.z)));c.stroke();c.fillStyle='#ff975b';c.beginPath();c.arc(X(state.target.x),Y(state.target.z),5,0,7);c.fill()}
-for(const p of peers){c.fillStyle='#89e0fd';c.fillRect(X(p.x)-3,Y(p.z)-3,6,6)}c.save();c.translate(w/2,h/2);c.rotate(state.angle);c.fillStyle='white';c.beginPath();c.moveTo(0,-8);c.lineTo(6,6);c.lineTo(0,3);c.lineTo(-6,6);c.closePath();c.fill();c.restore()}
+function map(canvas,scale){
+  const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+  const chunkX=Math.floor(state.x/60),chunkZ=Math.floor(state.z/60),interior=regionAt(chunkX,chunkZ,state.seed)===3;
+  const hub=nearestHub(chunkX,chunkZ),centerX=interior?hub.x*60+30:state.x,centerZ=interior?hub.z*60+30:state.z;
+  if(interior)scale=.46;
+  const X=x=>w/2+(x-centerX)*scale,Y=z=>h/2-(z-centerZ)*scale;
+  c.fillStyle=interior?'#c7a866':'#82916f';c.fillRect(0,0,w,h);
+  c.strokeStyle='#4b4d48';c.lineWidth=16*scale;c.lineCap='round';
+  const left=centerX-w/2/scale-60,right=centerX+w/2/scale+60,top=centerZ-h/2/scale-60,bottom=centerZ+h/2/scale+60;
+  for(let x=Math.floor(left/60)*60;x<right;x+=60){c.beginPath();c.moveTo(X(x),Y(top));if(interior)c.quadraticCurveTo(X(x+22*Math.sin(x/170)),Y(centerZ),X(x-12*Math.cos(x/130)),Y(bottom));else c.lineTo(X(x),Y(bottom));c.stroke()}
+  for(let z=Math.floor(top/60)*60;z<bottom;z+=60){c.beginPath();c.moveTo(X(left),Y(z));if(interior)c.quadraticCurveTo(X(centerX),Y(z+20*Math.cos(z/150)),X(right),Y(z-10*Math.sin(z/120)));else c.lineTo(X(right),Y(z));c.stroke()}
+  if(interior){
+    c.font='bold 8px Segoe UI';c.textAlign='center';c.textBaseline='top';
+    for(const poi of interiorPoisAt(state.seed,chunkX,chunkZ)){
+      const px=X(poi.x),py=Y(poi.z);c.fillStyle='#f3bd3f';c.beginPath();c.arc(px,py,7,0,Math.PI*2);c.fill();
+      c.fillStyle='#25291f';c.fillText(poi.icon,px,py-4);c.fillStyle='#fff8dc';c.fillText(poi.label,px,py+9);
+    }
+  }
+  if(state.target){c.strokeStyle='#deef60';c.lineWidth=3;c.beginPath();route(state,state.target).forEach((p,i)=>i?c.lineTo(X(p.x),Y(p.z)):c.moveTo(X(p.x),Y(p.z)));c.stroke();c.fillStyle='#ff975b';c.beginPath();c.arc(X(state.target.x),Y(state.target.z),5,0,7);c.fill()}
+  for(const p of peers){c.fillStyle='#89e0fd';c.fillRect(X(p.x)-3,Y(p.z)-3,6,6)}
+  c.save();c.translate(X(state.x),Y(state.z));c.rotate(state.angle);c.fillStyle='white';c.beginPath();c.moveTo(0,-8);c.lineTo(6,6);c.lineTo(0,3);c.lineTo(-6,6);c.closePath();c.fill();c.restore();
+}
 async function multiplayer(){open('Mundo público');if(roomInfo()){element('p','Todos os jogadores compartilham o mesmo mapa. Seu número: '+roomInfo().phone);for(const friend of peers){button('Transferir R$ 5 para '+friend.name,async()=>{try{alert(await execRoomAction('transfer',state,friend.id,5));refresh()}catch(err){alert(err.message)}})}button('Voltar para a cidade',enter);button('Sair do mundo',async()=>{closeCall(false);await leaveRoom();peers=[];refresh();panel.close()});return}const name=field('Seu nome',state.name);button('Entrar no mundo público',async()=>{try{const r=await joinRoom('PUBLICO',name.value);save();slot='sala-'+r.code+'-'+r.id;state=slots[slot]?restore(slots[slot]):fresh(r.seed,r.name);enter();toast('Mundo público · Nº '+r.phone)}catch(err){element('p',err.message)}})}
 async function command(v){if(v!=='horn')beep();switch(v){
 case 'play':try{if(localAccess)enter();else await enterPublic()}catch(error){toast(error.message)}break;case 'logout':if(!localAccess){try{if(roomInfo())await leaveRoom()}catch{}try{await fetch('/api/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})}catch{}sessionStorage.removeItem('na-correria.room.v1');authenticated=false;accountName='';playing=false;peers=[];slot='inicial';state=fresh('aurora','Entregador');if(panel.open)panel.close();$('#hud').hidden=true;$('#menu').hidden=true;$('#login').hidden=false}break;case 'horn':horn();break;case 'hidephone':$('#phone').classList.add('collapsed');break;case 'phonehome':if($('#phone').classList.contains('collapsed'))togglePhone();else{phoneTab='apps';phoneApp='home';lastPhoneView='';renderPhone()}break;case 'worlds':worlds();break;case 'character':character();break;case 'garage':garage();break;case 'phone':togglePhone();break;case 'multi':multiplayer();break;

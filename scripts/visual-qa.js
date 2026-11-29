@@ -49,9 +49,10 @@ try{
   const menuPicture=(await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false})).result.data;
   await writeFile('artifacts/menu.png',Buffer.from(menuPicture,'base64'));
   console.log('menu',menuBounds);
-  for(const [name,x,z,angle] of [['phone-home',0,0,0],['bridge',1830,3.2,Math.PI/2],['mountain',720,780,0]]){
+  for(const [name,x,z,angle] of [['phone-home',0,0,0],['interior-map',3600,0,0],['bridge',1830,3.2,Math.PI/2],['mountain',720,780,0]]){
     const state=fresh('serra','Visual');Object.assign(state,{x,z,angle,riding:true,vehicle:'bicycle'});
     await load(state);
+    if(name==='interior-map'){await evalJs("document.querySelector('[data-phone-destination=route]').click()");await delay(250)}
     const picture=(await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false})).result.data;
     await writeFile('artifacts/'+name+'.png',Buffer.from(picture,'base64'));
     console.log(name,await evalJs("document.querySelector('#detail')?.textContent"));

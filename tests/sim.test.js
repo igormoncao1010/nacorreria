@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {fresh, offer, tick, action, restore, route} from '../sim.js'
 import {ruralHeight,ruralRoadDistance,ruralRoadHeight,surfaceHeight,riverCenter} from '../rural.js'
 import {regionAt,isWilderness} from '../regions.js'
+import {interiorPoisAt,placeAt} from '../places.js'
 
 test('a mesma seed e local reproduzem a oferta', () => {
   assert.deepEqual(offer(fresh('mundo','Ana')),offer(fresh('mundo','Bia')))
@@ -61,6 +62,15 @@ test('cidades têm corredores rurais de mais de dois quilômetros',()=>{
   for(let a=-8;a<=8;a++)for(let b=52;b<=68;b++)if(!isWilderness(regionAt(a,0,'serra'))&&!isWilderness(regionAt(b,0,'serra')))nearest=Math.min(nearest,(b-a)*60)
   assert.ok(nearest>=2000)
   assert.equal(regionAt(60,0,'serra'),3)
+})
+
+test('Interior do Sol tem pontos de interesse próprios e distribuídos',()=>{
+  const points=interiorPoisAt('serra',60,0)
+  assert.ok(points.length>=9)
+  assert.ok(points.some(point=>point.label.includes('Hospital')))
+  assert.ok(points.some(point=>point.label.includes('Mercado')))
+  assert.ok(new Set(points.map(point=>point.chunkX+','+point.chunkZ)).size===points.length)
+  for(const point of points)assert.equal(placeAt('serra',point.chunkX,point.chunkZ),point.label)
 })
 
 test('ponte eleva a pista sobre o rio e veículos usam essa altura',()=>{
