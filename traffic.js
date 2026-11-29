@@ -1,0 +1,99 @@
+const BLOCK = 60;
+import {regionAt,isWilderness} from './regions.js';
+function hash(x, z, seed) {
+  let n = 2166136261;
+  for (const c of `${seed}:${x}:${z}`) n = Math.imul(n ^ c.charCodeAt(0), 16777619);
+  return (n >>> 0) / 4294967296;
+}
+function trafficKind(id,seed){
+  const chance=hash(id,'kind',seed);
+  return chance<.055?'police':chance<.095?'firetruck':chance<.135?'ambulance':chance<.22?'truck':chance<.29?'bus':chance<.46?'motorcycle':'car';
+}
+const journeys=new Map();
+export function streetPosition(seed,lane,initial,speed,seconds,axis){
+  const direction=axis==='z'?1:-1;
+  const key=`${seed}|${axis}|${lane}|${initial}`;
+  let prior=journeys.get(key);
+  if(!prior||prior.time>seconds)prior={position:initial,time:0,waitUntil:0};
+  let {position,time,waitUntil}=prior;
+  const save=(value,blocked=0)=>{
+    journeys.delete(key);journeys.set(key,{position:value,time:seconds,waitUntil:blocked});
+    if(journeys.size>600)journeys.delete(journeys.keys().next().value);
+    return value;
+  };
+  if(waitUntil>time){
+    if(seconds<=waitUntil)return save(position,waitUntil);
+    time=waitUntil;position+=direction*.02;
+  }
+  for(let count=0;count<600;count++){
+    const junction=direction>0?Math.floor((position+5)/BLOCK)+1:Math.ceil((position-5)/BLOCK)-1;
+    const stop=junction*BLOCK-direction*5;
+    const arrival=time+Math.abs(stop-position)/speed;
+    if(arrival>=seconds)return save(position+direction*speed*(seconds-time));
+    time=arrival;position=stop;
+    const junctionX=axis==='z'?lane:junction*BLOCK;
+    const junctionZ=axis==='z'?junction*BLOCK:lane;
+    if(!isWilderness(regionAt(Math.floor(junctionX/BLOCK),Math.floor(junctionZ/BLOCK),seed))){
+      const signal=signalAt(junctionX,junctionZ,time);
+      const green=axis==='z'?signal.verticalGreen:!signal.verticalGreen;
+      if(!green){
+        const offset=(junctionX+junctionZ)/BLOCK*3;
+        const next=(Math.floor((time+offset)/12)+1)*12-offset+.001;
+        if(next>=seconds)return save(position,next);
+        time=next;
+      }
+    }
+    position+=direction*.02;time+=.02/speed;
+  }
+  return save(position+direction*speed*Math.max(0,seconds-time));
+}
+export function trafficAt(seed, x, z, seconds) {
+  const cars = [];
+  const pedestrians = [];
+  for (let i = Math.floor(x / BLOCK) - 2; i <= Math.floor(x / BLOCK) + 2; i++) {
+    const offset = hash(i, 7, seed) * 160;
+    for (let j = -4; j <= 4; j++) {
+      const sequence=Math.floor((z - seconds * 3 - offset) / 160)+j;
+      const position = streetPosition(seed,i*BLOCK,sequence*160+offset,5,seconds,'z');
+      if(Math.abs(position-z)>185)continue;
+      const id=`v:${i}:${sequence}`;
+      const rural=isWilderness(regionAt(i,Math.floor(position/BLOCK),seed));
+      cars.push({id,kind:rural?'car':trafficKind(id,seed),x: i * BLOCK + 3, z: position, speed: 5, axis: 'z'});
+    }
+    for (let walkerId = 0; walkerId < 3; walkerId++) {
+      const walker = ((seconds * (walkerId % 2 ? -0.9 : 1.17) + hash(i, 19 + walkerId, seed) * 180 + 3600) % 180) + Math.floor(z / 180) * 180;
+      if(!isWilderness(regionAt(i,Math.floor(walker/BLOCK),seed)))pedestrians.push({x: i * BLOCK + 9.4, z: walker, variant: walkerId});
+    }
+  }
+  for (let j = Math.floor(z / BLOCK) - 2; j <= Math.floor(z / BLOCK) + 2; j++) {
+    const offset = hash(3, j, seed) * 150;
+    for(let delta=-4;delta<=4;delta++){
+      const sequence=Math.floor((x + seconds * 4.1 - offset + 75) / 150)+delta;
+      const position=streetPosition(seed,j*BLOCK,sequence*150+offset,6,seconds,'x');
+      if(Math.abs(position-x)>185)continue;
+      const id=`h:${j}:${sequence}`;
+      const rural=isWilderness(regionAt(Math.floor(position/BLOCK),j,seed));
+      cars.push({id,kind:rural?'car':trafficKind(id,seed),x: position, z: j * BLOCK + 3, speed: 6, axis: 'x'});
+    }
+    for (let walkerId = 0; walkerId < 2; walkerId++) {
+      const walker = ((seconds * (walkerId ? 1.05 : -1.2) + hash(20 + walkerId, j, seed) * 160 + 3200) % 160) + Math.floor(x / 160) * 160;
+      if(!isWilderness(regionAt(Math.floor(walker/BLOCK),j,seed)))pedestrians.push({x: walker, z: j * BLOCK + 9.4, variant: walkerId + 3});
+    }
+  }
+  for(let i=Math.floor(x/BLOCK)-1;i<=Math.floor(x/BLOCK)+1;i++)for(let j=Math.floor(z/BLOCK)-1;j<=Math.floor(z/BLOCK)+1;j++){
+    const phase=(seconds*0.055+hash(i,j,seed))%1;
+    const doorway=phase<.42?phase/.42:phase<.58?1:phase<.94?1-(phase-.58)/.36:0;
+    if(phase>=.42&&phase<.58)continue;
+    if(!isWilderness(regionAt(i,j,seed)))pedestrians.push({x:i*BLOCK+9.4+doorway*30,z:j*BLOCK+9.4+Math.max(0,doorway-.9)*20,variant:4});
+  }
+  return {cars, pedestrians};
+}
+export function signalAt(x, z, seconds) {
+  const junctionX = Math.round(x / BLOCK) * BLOCK;
+  const junctionZ = Math.round(z / BLOCK) * BLOCK;
+  const phase = Math.floor((seconds + (junctionX + junctionZ) / BLOCK * 3) / 12) % 2;
+  return {x: junctionX, z: junctionZ, verticalGreen: phase === 0};
+}
+export function radarAt(x, z) {
+  return Math.floor(z / BLOCK) * BLOCK + 31;
+}

@@ -1,0 +1,2 @@
+# Decisões técnicas
+A primeira integração usa módulos JavaScript nativos e servidor Node. A pasta inicial estava vazia. A ausência de dependências de runtime permite carregar o cliente do cache sem CDN. A simulação recebe comandos e tempo em segundos, isolada da renderização e da interface. A cena e os efeitos sonoros são gerados em tempo de execução. A especificação completa permanece em BRIEFING.md.

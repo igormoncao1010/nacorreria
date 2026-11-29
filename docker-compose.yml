@@ -1,0 +1,10 @@
+services:
+  jogo:
+    build: .
+    ports:
+      - "5173:5173"
+    volumes:
+      - mundos:/app/data
+    restart: unless-stopped
+volumes:
+  mundos:

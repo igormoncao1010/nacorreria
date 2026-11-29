@@ -1,0 +1,7 @@
+# Rede
+
+O servidor Node mantém salas privadas em SQLite, com até 16 presenças ativas por sala. Códigos de convite identificam as salas. As ações econômicas são processadas no servidor, com recibos idempotentes para impedir duplicação de pagamento. A posição é limitada por distância e tempo. Os testes cobrem presença, isolamento, transferências, reabertura do banco e snapshots WebSocket.
+
+O cliente usa WebSocket para sincronização e ações quando disponível, com HTTP como alternativa. O celular consulta mensagens por HTTP. Cada cadastro em sala recebe um número único de oito dígitos, persistente na retomada da sessão. Mensagens diretas, fotos JPEG da cena sem HUD, áudios curtos, localização e sinalização de chamadas são destinados ao número informado. O chat de proximidade aparece apenas na mesma sala e a até 35 metros do ponto de envio. A rede social publica texto para a sala. O banco do celular usa a transferência econômica validada pelo servidor, inclusive por número.
+
+Em **Celular → Apps**, o jogador encontra Banco, Ligações, Mensagens, Rede social e Por perto. Fotos usam apenas o canvas 3D. Áudios duram até oito segundos. Ligações usam WebRTC entre navegadores e exigem acesso ao microfone; a conexão de voz depende de conectividade direta entre os participantes, pois ainda não há servidor TURN. Microfone e chamadas precisam de localhost ou HTTPS. Testes em redes móveis, latência elevada, reconciliação visual e recuperação de queda do servidor continuam pendentes.
