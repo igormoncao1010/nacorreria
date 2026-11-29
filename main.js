@@ -2,6 +2,10 @@ import {fresh,restore,tick,action,offer,route} from './sim.js';
 import {draw} from './renderer.js';
 import {createRoom,joinRoom,leaveRoom,syncRoom,roomInfo,resumeRoom,execRoomAction,pollSocial,sendSocial} from './network.js';
 const $=s=>document.querySelector(s), panel=$('#panel'), body=$('#body');
+const localAccess=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+let authenticated=localAccess,accountName='';
+$('#login').hidden=localAccess;
+if(!localAccess){$('#menu').hidden=true;$('#logout-button').hidden=false;document.querySelector('[data-do="worlds"]').hidden=true}else $('#logout-button').hidden=true;
 const keys=new Set(), money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 let slots={}, slot=localStorage.getItem('nc.slot')||'inicial', playing=false, peers=[], previous=0, lastSave=0,lastSync=0,syncing=false, toastTimer;
 try{slots=JSON.parse(localStorage.getItem('nc.worlds')||'{}')||{}}catch{}
@@ -32,7 +36,39 @@ function open(title){keys.clear();$('#panel h2').textContent=title;body.replaceC
 function element(tag,text){const el=document.createElement(tag);el.textContent=text;body.append(el);return el}
 function button(text,fn,id){const b=element('button',text);if(id)b.dataset.do=id;else b.onclick=fn;return b}
 function field(label,value){const l=element('label',label),i=document.createElement('input');i.value=value;i.maxLength=48;l.append(i);return i}
-function enter(){if(panel.open)panel.close();playing=true;$('#menu').hidden=true;$('#hud').hidden=false;save();refresh();toast(state.phase==='idle'?'Uma nova oferta chegou ao celular.':state.phase==='home'?'A rota da kitnet está no celular.':'Seu pedido continua ativo.')}
+function enter(){if(!authenticated)return;if(panel.open)panel.close();playing=true;$('#menu').hidden=true;$('#hud').hidden=false;save();refresh();toast(state.phase==='idle'?'Uma nova oferta chegou ao celular.':state.phase==='home'?'A rota da kitnet está no celular.':'Seu pedido continua ativo.')}
+async function enterPublic(){
+  if(!roomInfo()){
+    const r=await joinRoom('PUBLICO',accountName||state.name);
+    slot='sala-'+r.code+'-'+r.id;
+    state=slots[slot]?restore(slots[slot]):fresh(r.seed,r.name);
+  }
+  enter();
+}
+async function resumeExistingRoom(){
+  const r=await resumeRoom();
+  if(r){slot='sala-'+r.code+'-'+r.id;state=slots[slot]?restore(slots[slot]):fresh(r.seed,r.name);Object.assign(state,{x:r.x,z:r.z,angle:r.angle,riding:r.riding});refresh()}
+}
+async function checkLogin(){
+  if(localAccess){resumeExistingRoom().catch(()=>{});return}
+  try{
+    const response=await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'});
+    if(!response.ok)return;
+    const account=await response.json();authenticated=true;accountName=account.name;$('#login').hidden=true;$('#menu').hidden=false;
+    resumeExistingRoom().catch(()=>{});
+  }catch{}
+}
+$('#login-form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const button=$('#login-form button'),error=$('#login-error');button.disabled=true;error.textContent='';
+  try{
+    const response=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('#login-email').value,password:$('#login-password').value}),cache:'no-store'});
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||'Não foi possível entrar.');
+    $('#login-password').value='';authenticated=true;accountName=result.name;$('#login').hidden=true;$('#menu').hidden=false;
+    await resumeExistingRoom().catch(()=>{});
+  }catch(cause){error.textContent=cause.message}finally{button.disabled=false}
+});
 function refresh(){const dist=Math.round(route(state,state.target).reduce((a,p,i,pts)=>a+(i?Math.hypot(p.x-pts[i-1].x,p.z-pts[i-1].z):0),0));$('#wallet').textContent=money(state.balance);$('#objective').textContent=state.target?(state.target.shared?'Localização · ':state.phase==='pickup'?'Coleta · ':state.phase==='home'?'Destino · ':'Entrega · ')+state.target.label:'Busque uma oferta no celular';$('#detail').textContent=(state.target?dist+' m  ·  ':'')+Math.round(Math.abs(state.speed)*3.6)+' km/h  ·  '+(state.riding?({bicycle:'Bicicleta','bicycle-pro':'Bicicleta nova',motorcycle:'Moto',car:'Carro'}[state.vehicle]):'A pé');$('#mode').textContent=roomInfo()?'SALA '+roomInfo().code:'MODO LOCAL';$('#speedometer').hidden=!state.riding;$('#speed-value').textContent=Math.round(Math.abs(state.speed)*3.6);$('#hunger-bar').value=state.hunger;$('#thirst-bar').value=state.thirst;$('#sleep-bar').value=state.energy;if(state.notice){toast(state.notice);state.notice=''}}
 function oldPhone(){open('Celular');if(state.phase==='idle'){const job=offer(state);element('p',job.restaurant+' → '+job.dropoff.label);button('Aceitar por '+money(job.fee),null,'accept').className='primary'}else{element('p',$('#objective').textContent);button('Interagir no destino',null,'interact')}button('Carteira e estatísticas',null,'stats');button('Garagem',null,'garage');button('Personagem',null,'character');button('Comprar lanche · R$ 8',null,'eat');button('Dormir na kitnet',null,'rest')}
 let phoneTab='apps', phoneApp='home',lastPhoneView='',socialRevision=0,socialCursor=0,lastSocial=0,socialBusy=false;
@@ -291,12 +327,12 @@ function map(canvas,scale){const c=canvas.getContext('2d'),w=canvas.width,h=canv
 for(const p of peers){c.fillStyle='#89e0fd';c.fillRect(X(p.x)-3,Y(p.z)-3,6,6)}c.save();c.translate(w/2,h/2);c.rotate(state.angle);c.fillStyle='white';c.beginPath();c.moveTo(0,-8);c.lineTo(6,6);c.lineTo(0,3);c.lineTo(-6,6);c.closePath();c.fill();c.restore()}
 async function multiplayer(){open('Mundo público');if(roomInfo()){element('p','Todos os jogadores compartilham o mesmo mapa. Seu número: '+roomInfo().phone);for(const friend of peers){button('Transferir R$ 5 para '+friend.name,async()=>{try{alert(await execRoomAction('transfer',state,friend.id,5));refresh()}catch(err){alert(err.message)}})}button('Voltar para a cidade',enter);button('Sair do mundo',async()=>{closeCall(false);await leaveRoom();peers=[];refresh();panel.close()});return}const name=field('Seu nome',state.name);button('Entrar no mundo público',async()=>{try{const r=await joinRoom('PUBLICO',name.value);save();slot='sala-'+r.code+'-'+r.id;state=slots[slot]?restore(slots[slot]):fresh(r.seed,r.name);enter();toast('Mundo público · Nº '+r.phone)}catch(err){element('p',err.message)}})}
 async function command(v){if(v!=='horn')beep();switch(v){
-case 'play':enter();break;case 'horn':horn();break;case 'hidephone':$('#phone').classList.add('collapsed');break;case 'phonehome':if($('#phone').classList.contains('collapsed'))togglePhone();else{phoneTab='apps';phoneApp='home';lastPhoneView='';renderPhone()}break;case 'worlds':worlds();break;case 'character':character();break;case 'garage':garage();break;case 'phone':togglePhone();break;case 'multi':multiplayer();break;
+case 'play':try{if(localAccess)enter();else await enterPublic()}catch(error){toast(error.message)}break;case 'logout':if(!localAccess){try{if(roomInfo())await leaveRoom()}catch{}try{await fetch('/api/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})}catch{}sessionStorage.removeItem('na-correria.room.v1');authenticated=false;accountName='';playing=false;peers=[];slot='inicial';state=fresh('aurora','Entregador');if(panel.open)panel.close();$('#hud').hidden=true;$('#menu').hidden=true;$('#login').hidden=false}break;case 'horn':horn();break;case 'hidephone':$('#phone').classList.add('collapsed');break;case 'phonehome':if($('#phone').classList.contains('collapsed'))togglePhone();else{phoneTab='apps';phoneApp='home';lastPhoneView='';renderPhone()}break;case 'worlds':worlds();break;case 'character':character();break;case 'garage':garage();break;case 'phone':togglePhone();break;case 'multi':multiplayer();break;
 case 'map':phoneTab='route';renderPhone();break;case 'unused-map':open('Mapa da região');{const c=element('canvas','');c.className='map';c.width=c.height=430;map(c,1.6)}break;
 case 'stats':open('Seu turno');element('p',state.name+' · '+state.seed);element('p','Saldo '+money(state.balance)+' · Receita '+money(state.earned));element('p',state.completed+' entregas · '+(state.distance/1000).toFixed(2)+' km · Avaliação '+state.reputation);element('p','Energia '+Math.round(state.energy)+'% · Saciedade '+Math.round(state.hunger)+'%');break;
 case 'help':open('Como jogar');element('p','Abra o celular, aceite uma oferta e siga a linha no mapa. No ponto de coleta, pressione E ou toque em Agir. Repita no endereço de entrega para receber.');element('p','W/S aceleram e freiam. A/D ou as setas esquerda e direita viram a bicicleta. Arraste a cena para girar. Espaço pula e Ctrl agacha. F monta ou desmonta, Shift corre, V troca a câmera, M abre o mapa, Tab abre o celular e Esc pausa.');break;
 case 'settings':open('Configurações');button(audible?'Desligar áudio':'Ligar áudio',()=>{$('#sound').click();command('settings')});button('Alternar câmera',()=>{toast(action(state,'camera'));save()});button('Exportar mundo',backup);break;
-case 'pause':open('Turno pausado');button('Continuar',enter);button('Salvar e voltar ao início',async()=>{save();closeCall(false);if(roomInfo())await leaveRoom();peers=[];playing=false;panel.close();$('#menu').hidden=false;$('#hud').hidden=true;refresh()});button('Multiplayer',null,'multi');button('Configurações',null,'settings');button('Como jogar',null,'help');break;
+case 'pause':open('Turno pausado');button('Continuar',enter);button('Salvar e voltar ao início',async()=>{save();closeCall(false);if(roomInfo())await leaveRoom();peers=[];playing=false;panel.close();$('#menu').hidden=false;$('#hud').hidden=true;refresh()});button('Multiplayer',null,'multi');button('Configurações',null,'settings');button('Como jogar',null,'help');if(!localAccess)button('Sair da conta',null,'logout');break;
 default:if(!playing)return;try{toast(roomInfo()&& !['ride','camera'].includes(v)?await execRoomAction(v,state):action(state,v))}catch(err){toast(err.message)}save();refresh();lastPhoneView='';renderPhone();if(panel.open)panel.close()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)command(b.dataset.do)});$('#close').onclick=()=>panel.close();$('#sound').onclick=()=>{audible=!audible;localStorage.setItem('nc.audio',audible?'on':'off');audioLabel();beep()};
 document.addEventListener('click',e=>{const destination=e.target.closest('[data-phone-destination]');if(destination){phoneTab=destination.dataset.phoneDestination;phoneApp='home';lastPhoneView='';renderPhone();return}const app=e.target.closest('[data-app]');if(app){if(app.dataset.app==='multi'){multiplayer();return}phoneTab='apps';phoneApp=app.dataset.app;socialRevision++;renderPhone();return}const item=e.target.closest('[data-app-action]');if(item)appAction(item.dataset.appAction,Number(item.dataset.messageId))});
@@ -308,7 +344,7 @@ const world=$('#world');let drag=null;world.onpointerdown=e=>{if(playing){drag=e
 function frame(t){const dt=Math.min(.08,(t-previous)/1000);previous=t;if(playing&&!panel.open){tick(state,{forward:Number(keys.has('w'))-Number(keys.has('s')),turn:Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),sprint:keys.has('shift'),jump:keys.has(' '),crouch:keys.has('control')},dt);if(t-lastSave>3000){save();lastSave=t}if(t-lastSync>240&&roomInfo()&&!syncing){lastSync=t;syncing=true;syncRoom(state).then(p=>peers=p).catch(()=>{}).finally(()=>syncing=false)}refresh();renderPhone()}
 if(playing&&roomInfo()&&t-lastSocial>1400){lastSocial=t;refreshSocial()}
 updateAudio();draw(world,playing?{...state,peers}:{...state,x:1,z:-7,angle:-.48,cameraYaw:.72+.08*Math.sin(t/14000),firstPerson:false,riding:true},t);requestAnimationFrame(frame)}
-requestAnimationFrame(frame);resumeRoom().then(r=>{if(r){slot='sala-'+r.code+'-'+r.id;state=slots[slot]?restore(slots[slot]):fresh(r.seed,r.name);Object.assign(state,{x:r.x,z:r.z,angle:r.angle,riding:r.riding});refresh()}}).catch(()=>{});
+requestAnimationFrame(frame);checkLogin();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
 

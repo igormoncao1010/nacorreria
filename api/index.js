@@ -1,4 +1,4 @@
-import {randomBytes, createHash} from 'node:crypto';
+import {randomBytes, createHash, scryptSync, timingSafeEqual} from 'node:crypto';
 import postgres from 'postgres';
 import {fresh,action} from '../sim.js';
 
@@ -7,7 +7,47 @@ const hash=token=>createHash('sha256').update(token).digest('hex');
 const clean=(value,max)=>typeof value==='string'?[...value.normalize('NFC').replace(/[\u0000-\u001f<>]/g,'').trim()].slice(0,max).join(''):'';
 const publicName=name=>clean(name,32)||'Entregador';
 const world='PUBLICO';
+const cookieName='nc_session';
+const week=7*24*60*60*1000;
 let client;
+function verifyPassword(password,encoded){
+  if(typeof password!=='string'||password.length>128)return false;
+  const [scheme,salt,expected]=String(encoded||'').split('$');
+  if(scheme!=='scrypt'||!/^([0-9a-f]{32})$/.test(salt||'')||!/^([0-9a-f]{128})$/.test(expected||''))return false;
+  const actual=scryptSync(password,salt,64),target=Buffer.from(expected,'hex');
+  return timingSafeEqual(actual,target);
+}
+function sessionToken(req){
+  const raw=req.headers.cookie||'';
+  const match=raw.match(/(?:^|;\s*)nc_session=([^;]+)/);
+  return match?.[1]||'';
+}
+async function loginAccount(sql,token){
+  if(!/^[A-Za-z0-9_-]{43}$/.test(token))throw fail(401,'Entre na sua conta para jogar.');
+  const [account]=await sql`select a.id,a.email,a.display_name from correria.login_sessions s
+    join correria.login_accounts a on a.id=s.account_id
+    where s.token_hash=${hash(token)} and s.expires_at>${Date.now()}`;
+  if(!account)throw fail(401,'Sessão encerrada. Entre novamente.');
+  return account;
+}
+async function signIn(sql,data){
+  const email=clean(data.email,120).toLowerCase(),password=data.password;
+  if(!/^\S+@\S+\.\S+$/.test(email)||typeof password!=='string')throw fail(400,'Informe e-mail e senha.');
+  const now=Date.now();
+  const [attempt]=await sql`select failures,reset_at from correria.login_attempts where email=${email}`;
+  if(attempt&&attempt.reset_at>now&&attempt.failures>=5)throw fail(429,'Muitas tentativas. Aguarde 15 minutos.');
+  const [record]=await sql`select id,email,display_name,password_hash from correria.login_accounts where email=${email}`;
+  if(!record||!verifyPassword(password,record.password_hash)){
+    await sql`insert into correria.login_attempts(email,failures,reset_at) values(${email},1,${now+900000})
+      on conflict(email) do update set failures=case when correria.login_attempts.reset_at<${now} then 1 else correria.login_attempts.failures+1 end,
+      reset_at=case when correria.login_attempts.reset_at<${now} then ${now+900000} else correria.login_attempts.reset_at end`;
+    throw fail(401,'E-mail ou senha incorretos.');
+  }
+  await sql`delete from correria.login_attempts where email=${email}`;
+  const token=randomBytes(32).toString('base64url');
+  await sql`insert into correria.login_sessions(token_hash,account_id,expires_at) values(${hash(token)},${record.id},${now+week})`;
+  return {token,account:{email:record.email,name:record.display_name}};
+}
 function db(){
   if(!process.env.DATABASE_URL)throw fail(503,'Configure DATABASE_URL do Supabase na Vercel.');
   return client??=postgres(process.env.DATABASE_URL,{prepare:false,max:3,idle_timeout:20,connect_timeout:8});
@@ -22,7 +62,15 @@ async function saveCareer(sql,id,state){
   await sql`insert into correria.careers(id,state) values(${id},${sql.json(state)})
     on conflict(id) do update set state=excluded.state`;
 }
-async function register(sql,name){
+async function register(sql,account){
+  const [existing]=await sql`select id,name,phone from correria.players where account_id=${account.id}`;
+  if(existing){
+    const token=randomBytes(32).toString('base64url');
+    await sql`update correria.players set token=${hash(token)},seen=${Date.now()} where id=${existing.id}`;
+    const [room]=await sql`select seed from correria.rooms where code=${world}`;
+    return {code:world,seed:room.seed,id:existing.id,name:existing.name,phone:existing.phone,token};
+  }
+  const name=account.display_name;
   const [capacity]=await sql`select count(*)::int as total from correria.players where room=${world} and seen>${Date.now()-12000}`;
   if(capacity.total>=128)throw fail(409,'Mundo público lotado.');
   const id=randomBytes(8).toString('hex'),token=randomBytes(32).toString('base64url');
@@ -34,13 +82,13 @@ async function register(sql,name){
   }
   const [room]=await sql`select code,seed from correria.rooms where code=${world}`;
   if(!room)throw fail(503,'Mundo público indisponível.');
-  await sql`insert into correria.players(id,room,token,name,phone,seen)
-    values(${id},${world},${hash(token)},${name},${phone},${Date.now()})`;
+  await sql`insert into correria.players(id,room,token,name,phone,seen,account_id)
+    values(${id},${world},${hash(token)},${name},${phone},${Date.now()},${account.id})`;
   return {code:world,seed:room.seed,id,name,phone,token};
 }
-async function getPlayer(sql,token){
+async function getPlayer(sql,token,account){
   if(typeof token!=='string'||token.length!==43)throw fail(401,'Sessão expirada.');
-  const [player]=await sql`select * from correria.players where token=${hash(token)}`;
+  const [player]=await sql`select * from correria.players where token=${hash(token)} and account_id=${account.id}`;
   if(!player)throw fail(401,'Sessão expirada.');
   return player;
 }
@@ -114,10 +162,10 @@ async function social(sql,player,data){
     values(${world},${player.id},${recipient},${kind},${body},${player.x},${player.z},${Date.now()}) returning id`;
   return {id:Number(row.id)};
 }
-async function dispatch(route,data,token){
+async function dispatch(route,data,token,account){
   const sql=db();
-  if(route==='create'||route==='join')return register(sql,publicName(data.name));
-  const player=await getPlayer(sql,token);
+  if(route==='create'||route==='join')return register(sql,account);
+  const player=await getPlayer(sql,token,account);
   if(route==='leave'){
     await sql`update correria.players set seen=0 where id=${player.id}`;
     return {};
@@ -162,8 +210,21 @@ export default async function handler(req,res){
     let data;
     try{data=typeof req.body==='string'?JSON.parse(req.body):req.body}catch{throw fail(400,'Mensagem inválida.')}
     if(!data||typeof data!=='object'||Array.isArray(data))throw fail(400,'Mensagem inválida.');
+    const sql=db();
+    if(route==='login'){
+      const result=await signIn(sql,data);
+      res.setHeader('Set-Cookie',`${cookieName}=${result.token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${week/1000}`);
+      res.status(200).json(result.account);return;
+    }
+    const account=await loginAccount(sql,sessionToken(req));
+    if(route==='me'){res.status(200).json({email:account.email,name:account.display_name});return}
+    if(route==='logout'){
+      await sql`delete from correria.login_sessions where token_hash=${hash(sessionToken(req))}`;
+      res.setHeader('Set-Cookie',`${cookieName}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0`);
+      res.status(200).json({ok:true});return;
+    }
     const token=(req.headers.authorization||'').replace(/^Bearer /i,'');
-    res.status(200).json(await dispatch(route,data,token));
+    res.status(200).json(await dispatch(route,data,token,account));
   }catch(error){
     res.status(error.status||500).json({error:error.status?error.message:'Falha no servidor.'});
   }
