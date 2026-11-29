@@ -47,7 +47,7 @@ async function enterPublic(){
 }
 async function resumeExistingRoom(){
   const r=await resumeRoom();
-  if(r){slot='sala-'+r.code+'-'+r.id;state=slots[slot]?restore(slots[slot]):fresh(r.seed,r.name);Object.assign(state,{x:r.x,z:r.z,angle:r.angle,riding:r.riding});refresh()}
+  if(r){slot='sala-'+r.code+'-'+r.id;state=slots[slot]?restore(slots[slot]):fresh(r.seed,r.name);Object.assign(state,{x:r.x,z:r.z,angle:r.angle,riding:r.riding,vehicle:r.vehicle||state.vehicle});refresh()}
 }
 async function checkLogin(){
   if(localAccess){resumeExistingRoom().catch(()=>{});return}
@@ -317,7 +317,7 @@ function garage() {
   open('Garagem');
   element('p','Bicicleta usada · Veículo inicial');
   element('p','Distância percorrida no mundo: '+(state.distance/1000).toFixed(2)+' km');
-  button('Sair de bicicleta',()=>{state.riding=true;enter()});
+  button('Sair de bicicleta',()=>{state.vehicle='bicycle';state.riding=true;enter()});
 }
 function worlds(){open('Meus mundos');for(const [id,s] of Object.entries(slots)){button(s.name+' · '+s.seed+' · '+money(s.balance),()=>{state=restore(s);slot=id;enter()});button('Excluir mundo de '+s.name,()=>{if(!confirm('Excluir este mundo e todo o progresso?'))return;delete slots[id];localStorage.setItem('nc.worlds',JSON.stringify(slots));if(id===slot){slot=crypto.randomUUID?.()||String(Date.now());state=fresh('aurora','Entregador')}worlds()})}
 const name=field('Nome do personagem',''),seed=field('Seed do mundo','Vila Aurora');button('Criar mundo',()=>{slot='w'+Date.now();state=fresh(seed.value.trim()||'Vila Aurora',name.value.trim()||'Entregador');enter()});

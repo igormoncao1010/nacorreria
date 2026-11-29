@@ -45,6 +45,10 @@ test('mundo público aceita jogadores no mesmo mapa sem criar convite',async t=>
   assert.equal(a.code,'PUBLICO');
   const snapshot=await post('sync',{x:0,z:0,angle:0,riding:false},a.token);
   assert.ok(snapshot.peers.some(peer=>peer.id===b.id));
+  await post('sync',{x:0,z:0,angle:0,riding:true,vehicle:'motorcycle'},b.token);
+  const mounted=await post('sync',{x:0,z:0,angle:0,riding:false},a.token);
+  assert.equal(mounted.peers.find(peer=>peer.id===b.id).vehicle,'motorcycle');
+  assert.equal(mounted.peers.find(peer=>peer.id===b.id).riding,true);
 });
 test('transferência atômica, recibos idempotentes e progresso após reabertura do SQLite',async t=>{
   const dir=await mkdtemp(join(tmpdir(),'correria-rede-'));

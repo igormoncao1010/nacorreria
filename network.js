@@ -117,8 +117,8 @@ export async function syncRoom(state) {
   if (!session) return [];
   if (pending) return pending;
   const active = session;
-  const {x,z,angle,riding} = state;
-  pending = call('sync',{x,z,angle,riding:!!riding},active.token)
+  const {x,z,angle,riding,vehicle} = state;
+  pending = call('sync',{x,z,angle,riding:!!riding,vehicle},active.token)
     .then(result=>{ if (session!==active) return []; reconcile(state,result.state); return result.peers; })
     .finally(()=>{pending=null;});
   return pending;
@@ -141,7 +141,10 @@ export async function execRoomAction(verb,state,recipient,amount) {
     unconfirmed={signature, nonce:Array.from(bits,n=>n.toString(16).padStart(8,'0')).join('')};
   }
   const result=await call('action',{verb,recipient,amount,nonce:unconfirmed.nonce},active.token);
-  if (active===session) reconcile(state,result.state);
+  if (active===session) {
+    reconcile(state,result.state);
+    if (verb.startsWith('buy-') || verb.startsWith('use-')) state.riding=!!result.state.riding;
+  }
   unconfirmed=null;
   return result.message;
 }

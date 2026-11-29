@@ -46,6 +46,7 @@ export function makeServer(dbPath = ':memory:') {
     CREATE INDEX IF NOT EXISTS social_room ON social_messages(room,id);
     CREATE INDEX IF NOT EXISTS social_recipient ON social_messages(recipient,id);`);
   if(!db.prepare('PRAGMA table_info(players)').all().some(column=>column.name==='phone'))db.exec('ALTER TABLE players ADD COLUMN phone TEXT');
+  if(!db.prepare('PRAGMA table_info(players)').all().some(column=>column.name==='vehicle'))db.exec("ALTER TABLE players ADD COLUMN vehicle TEXT NOT NULL DEFAULT 'bicycle'");
   db.exec('CREATE UNIQUE INDEX IF NOT EXISTS player_phone ON players(phone)');
   db.prepare('INSERT OR IGNORE INTO rooms(code,seed,created) VALUES(?,?,?)').run('PUBLICO','aurora',Date.now());
   for(const old of db.prepare('SELECT id FROM players WHERE phone IS NULL').all()){
@@ -176,20 +177,20 @@ export function makeServer(dbPath = ':memory:') {
     if (route === '/api/resume') {
       const {seed} = db.prepare('SELECT seed FROM rooms WHERE code=?').get(p.room);
       db.prepare('UPDATE players SET seen=? WHERE id=?').run(Date.now(),p.id);
-      return {code:p.room, seed, id:p.id,name:p.name,phone:p.phone,x:p.x,z:p.z,angle:p.angle,riding:!!p.riding};
+      return {code:p.room, seed, id:p.id,name:p.name,phone:p.phone,x:p.x,z:p.z,angle:p.angle,riding:!!p.riding,vehicle:p.vehicle};
     }
     if(route==='/api/social')return social(p,data);
     if (route === '/api/action') return command(p,data);
     if (route !== '/api/sync') throw fail(404,'Rota desconhecida.');
-    const {x,z,angle,riding} = data;
-    if (![x,z,angle].every(Number.isFinite) || Math.abs(x)>1e7 || Math.abs(z)>1e7 || typeof riding !== 'boolean') throw fail(400,'Posição inválida.');
+    const {x,z,angle,riding,vehicle='bicycle'} = data;
+    if (![x,z,angle].every(Number.isFinite) || Math.abs(x)>1e7 || Math.abs(z)>1e7 || typeof riding !== 'boolean' || !['bicycle','bicycle-pro','motorcycle','car'].includes(vehicle)) throw fail(400,'Posição inválida.');
     const now = Date.now();
     const budget = Math.min(8,Math.max(0,(now-p.seen)/1000))*48 + 0.1;
     const length = Math.hypot(x-p.x,z-p.z);
     const fraction = length > budget ? budget/length : 1;
     const px = p.x+(x-p.x)*fraction, pz = p.z+(z-p.z)*fraction;
-    db.prepare('UPDATE players SET x=?,z=?,angle=?,riding=?,seen=? WHERE id=?').run(px,pz,angle%(2*Math.PI),Number(riding),now,p.id);
-    const peers = db.prepare('SELECT id,name,x,z,angle,riding FROM players WHERE room=? AND id<>? AND seen>? AND abs(x-?)<500 AND abs(z-?)<500').all(p.room,p.id,now-12000,px,pz);
+    db.prepare('UPDATE players SET x=?,z=?,angle=?,riding=?,vehicle=?,seen=? WHERE id=?').run(px,pz,angle%(2*Math.PI),Number(riding),vehicle,now,p.id);
+    const peers = db.prepare('SELECT id,name,x,z,angle,riding,vehicle FROM players WHERE room=? AND id<>? AND seen>? AND abs(x-?)<500 AND abs(z-?)<500').all(p.room,p.id,now-12000,px,pz);
     const state = career(p);
     const meters=Math.hypot(px-p.x,pz-p.z);
     state.distance+=meters;

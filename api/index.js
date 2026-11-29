@@ -173,20 +173,20 @@ async function dispatch(route,data,token,account){
   if(route==='resume'){
     await sql`update correria.players set seen=${Date.now()} where id=${player.id}`;
     const [room]=await sql`select seed from correria.rooms where code=${world}`;
-    return {code:world,seed:room.seed,id:player.id,name:player.name,phone:player.phone,x:player.x,z:player.z,angle:player.angle,riding:player.riding};
+    return {code:world,seed:room.seed,id:player.id,name:player.name,phone:player.phone,x:player.x,z:player.z,angle:player.angle,riding:player.riding,vehicle:player.vehicle};
   }
   if(route==='social')return social(sql,player,data);
   if(route==='action')return command(sql,player,data);
   if(route!=='sync')throw fail(404,'Rota desconhecida.');
-  const {x,z,angle,riding}=data;
-  if(![x,z,angle].every(Number.isFinite)||Math.abs(x)>1e7||Math.abs(z)>1e7||typeof riding!=='boolean')throw fail(400,'Posição inválida.');
+  const {x,z,angle,riding,vehicle='bicycle'}=data;
+  if(![x,z,angle].every(Number.isFinite)||Math.abs(x)>1e7||Math.abs(z)>1e7||typeof riding!=='boolean'||!['bicycle','bicycle-pro','motorcycle','car'].includes(vehicle))throw fail(400,'Posição inválida.');
   return sql.begin(async tx=>{
     const [p]=await tx`select * from correria.players where id=${player.id} for update`;
     const now=Date.now(),budget=Math.min(8,Math.max(0,(now-p.seen)/1000))*48+.1;
     const length=Math.hypot(x-p.x,z-p.z),fraction=length>budget?budget/length:1;
     const px=p.x+(x-p.x)*fraction,pz=p.z+(z-p.z)*fraction;
-    await tx`update correria.players set x=${px},z=${pz},angle=${angle%(2*Math.PI)},riding=${riding},seen=${now} where id=${p.id}`;
-    const peers=await tx`select id,name,x,z,angle,riding from correria.players
+    await tx`update correria.players set x=${px},z=${pz},angle=${angle%(2*Math.PI)},riding=${riding},vehicle=${vehicle},seen=${now} where id=${p.id}`;
+    const peers=await tx`select id,name,x,z,angle,riding,vehicle from correria.players
       where room=${world} and id<>${p.id} and seen>${now-12000} and abs(x-${px})<500 and abs(z-${pz})<500
       order by (x-${px})^2+(z-${pz})^2 limit 48`;
     const state=await career(tx,p),meters=Math.hypot(px-p.x,pz-p.z);

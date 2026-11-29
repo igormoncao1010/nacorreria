@@ -528,8 +528,9 @@ export function draw(canvas,state,time=0) {
     if(!Number.isFinite(peer.x)||!Number.isFinite(peer.z)||Math.hypot(peer.x-x,peer.z-z)>200) continue;
     const peerY=surfaceHeight(state.seed,peer.x,peer.z);
     render(s.shadow,peer.x-x,peerY,peer.z-z,peer.angle);
-    if(peer.riding) render(s.bike,peer.x-x,peerY,peer.z-z,peer.angle,slopeAt(peer.x,peer.z,peer.angle));
-    render(person(!!peer.riding,0,'#469f9e','#ac795c'),peer.x-x,peerY,peer.z-z,peer.angle);
+    const peerVehicle=['bicycle','bicycle-pro','motorcycle','car'].includes(peer.vehicle)?peer.vehicle:'bicycle';
+    if(peer.riding) render(peerVehicle==='car'?s.cars[0]:peerVehicle==='motorcycle'?s.motos[4]:s.bikes[4],peer.x-x,peerY,peer.z-z,peer.angle,slopeAt(peer.x,peer.z,peer.angle));
+    if(!peer.riding||peerVehicle!=='car')render(person(!!peer.riding,0,'#469f9e','#ac795c'),peer.x-x,peerY,peer.z-z,peer.angle);
   }
   if(state.target && Number.isFinite(state.target.x)&&Number.isFinite(state.target.z)) render(s.marker,state.target.x-x,surfaceHeight(state.seed,state.target.x,state.target.z),state.target.z-z);
 }

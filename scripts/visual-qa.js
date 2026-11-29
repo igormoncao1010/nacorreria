@@ -42,6 +42,13 @@ try{
     await evalJs("document.querySelector('[data-do=play]').click()");await delay(500);
   };
   await mkdir('artifacts',{recursive:true});
+  await call('Page.navigate',{url});
+  for(let i=0;i<100;i++){if(await evalJs("document.readyState==='complete'"))break;await delay(100)}
+  const menuBounds=await evalJs("(()=>{const menu=document.querySelector('#menu').getBoundingClientRect(),last=document.querySelector('#menu nav').getBoundingClientRect();return {viewport:innerHeight,menuBottom:menu.bottom,buttonsBottom:last.bottom,allVisible:last.bottom<=menu.bottom}})()");
+  if(!menuBounds.allVisible)throw Error('Botões do menu cortados: '+JSON.stringify(menuBounds));
+  const menuPicture=(await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false})).result.data;
+  await writeFile('artifacts/menu.png',Buffer.from(menuPicture,'base64'));
+  console.log('menu',menuBounds);
   for(const [name,x,z,angle] of [['phone-home',0,0,0],['bridge',1830,3.2,Math.PI/2],['mountain',720,780,0]]){
     const state=fresh('serra','Visual');Object.assign(state,{x,z,angle,riding:true,vehicle:'bicycle'});
     await load(state);

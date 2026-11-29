@@ -213,7 +213,8 @@ export function action(state, verb) {
       state.expenses=Math.round((state.expenses+price)*100)/100
       state.ownedVehicles.push(vehicle)
       if(['motorcycle','car'].includes(vehicle))state.vehiclePlates[vehicle]=plateFor(state.seed,vehicle)
-      return 'Veículo comprado. Selecione-o na garagem do celular.'
+      state.vehicle=vehicle;state.riding=true;state.speed=0
+      return 'Veículo comprado e pronto para usar.'
     }
     case 'use-bicycle': case 'use-bicycle-pro': case 'use-motorcycle': case 'use-car': {
       const vehicle=verb.slice(4)
