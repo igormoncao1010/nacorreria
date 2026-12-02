@@ -6,6 +6,7 @@ import {regionAt,nearestHub,CITY_HUBS,WORLD_HALF,MAP_GRID_SIZE} from './regions.
 import {interiorRoadNetwork,snapToInteriorRoad} from './interior.js';
 import {REGIONAL_HIGHWAYS} from './regional.js';
 import {terrainHeight,riverCenter,riverZCenter} from './rural.js';
+const referenceMap=new Image();referenceMap.src='./assets/mapa-regional-16x16.png';
 const $=s=>document.querySelector(s), panel=$('#panel'), body=$('#body');
 const localAccess=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 let authenticated=localAccess,accountName='';
@@ -339,6 +340,16 @@ function map(canvas,scale,regional=false){
   const X=x=>w/2+(x-centerX)*scale,Y=z=>h/2-(z-centerZ)*scale;
   c.fillStyle=regional?'#75966a':interior?'#c7a866':'#82916f';c.fillRect(0,0,w,h);
   if(regional){
+    if(referenceMap.complete&&referenceMap.naturalWidth){
+      c.drawImage(referenceMap,0,0,w,h);
+      const mapLeft=30,mapTop=24,mapSize=canvas.width===320?260:canvas.width-48;
+      const mapX=x=>mapLeft+(x+WORLD_HALF)/(WORLD_HALF*2)*mapSize;
+      const mapY=z=>mapTop+(z+WORLD_HALF)/(WORLD_HALF*2)*mapSize;
+      c.save();c.beginPath();c.rect(mapLeft,mapTop,mapSize,mapSize);c.clip();
+      if(state.target){c.strokeStyle='#d7ff43';c.lineWidth=canvas.width===320?2:4;c.lineCap='round';c.lineJoin='round';c.beginPath();route(state,state.target).forEach((point,index)=>index?c.lineTo(mapX(point.x),mapY(point.z)):c.moveTo(mapX(point.x),mapY(point.z)));c.stroke();c.fillStyle='#fd633f';c.beginPath();c.arc(mapX(state.target.x),mapY(state.target.z),canvas.width===320?4:7,0,Math.PI*2);c.fill()}
+      for(const peer of peers){c.fillStyle='#4ee9ff';c.beginPath();c.arc(mapX(peer.x),mapY(peer.z),canvas.width===320?3:6,0,Math.PI*2);c.fill()}
+      c.fillStyle='#fff';c.strokeStyle='#16221d';c.lineWidth=2;c.beginPath();c.arc(mapX(state.x),mapY(state.z),canvas.width===320?4:8,0,Math.PI*2);c.fill();c.stroke();c.restore();return;
+    }
     const terrainStep=WORLD_HALF*2/32;
     for(let ix=0;ix<32;ix++)for(let iz=0;iz<32;iz++){
       const x=-WORLD_HALF+(ix+.5)*terrainStep,z=-WORLD_HALF+(iz+.5)*terrainStep,height=terrainHeight(state.seed,x,z);

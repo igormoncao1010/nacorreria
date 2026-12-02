@@ -1,5 +1,5 @@
-const cacheName='na-correria-shell-v25';
-const shell=['./','./index.html','./style.css','./main.js','./renderer.js','./traffic.js','./regions.js','./rural.js','./places.js','./interior.js','./regional.js','./sim.js','./network.js','./manifest.webmanifest','./icon.svg'];
+const cacheName='na-correria-shell-v26';
+const shell=['./','./index.html','./style.css','./main.js','./renderer.js','./traffic.js','./regions.js','./rural.js','./places.js','./interior.js','./regional.js','./sim.js','./network.js','./manifest.webmanifest','./icon.svg','./assets/mapa-regional-16x16.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(c=>c.addAll(shell)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('na-correria-shell-')&&k!==cacheName).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{

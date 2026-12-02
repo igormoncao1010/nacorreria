@@ -2,13 +2,15 @@ export const REGION_NAMES=['Cidade Aurora','Serra Verde','Várzea dos Rios','Cid
 export const MAP_GRID_SIZE=16;
 export const MAP_CELL_CHUNKS=8;
 export const WORLD_HALF=MAP_GRID_SIZE*MAP_CELL_CHUNKS*60/2;
-export const HUB_SPACING=40;
+export const HUB_SPACING=56;
 export const HUB_RADIUS=7;
 export const CITY_HUBS=[
-  {id:'centro',name:'Centro Novo',x:0,z:0,region:5,scale:.78,rotation:0},
-  {id:'aurora',name:'Cidade Aurora',x:40,z:-40,region:0,scale:1.05,rotation:Math.PI/2},
-  {id:'cima',name:'Cidade de Cima',x:-40,z:-40,region:4,scale:.82,rotation:-Math.PI/5},
-  {id:'sol',name:'Cidade do Sol',x:-40,z:40,region:3,scale:.86,rotation:Math.PI}
+  // Coordinates follow the 16x16 reference grid: origin at its centre,
+  // +X east and +Z south.
+  {id:'centro',name:'Centro Novo',x:0,z:0,region:5,scale:.82,rotation:0,gridX:7.5,gridZ:7.5},
+  {id:'aurora',name:'Cidade Aurora',x:56,z:-56,region:0,scale:1.05,rotation:Math.PI/2,gridX:12.8,gridZ:2.1},
+  {id:'cima',name:'Cidade de Cima',x:-56,z:-56,region:4,scale:.82,rotation:-Math.PI/5,gridX:2.5,gridZ:2.4},
+  {id:'sol',name:'Cidade do Sol',x:-56,z:56,region:3,scale:.86,rotation:Math.PI,gridX:2.8,gridZ:12.4}
 ];
 function hash(seed,x,z){
   let value=2166136261;

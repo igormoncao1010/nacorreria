@@ -8,7 +8,7 @@ import { DatabaseSync } from 'node:sqlite';
 const root = dirname(fileURLToPath(import.meta.url));
 import { fresh, action } from './sim.js';
 import { attachSockets } from './socket-server.js';
-const assets = new Set(['index.html','style.css','main.js','sim.js','renderer.js','traffic.js','regions.js','rural.js','places.js','interior.js','regional.js','network.js','sw.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png']);
+const assets = new Set(['index.html','style.css','main.js','sim.js','renderer.js','traffic.js','regions.js','rural.js','places.js','interior.js','regional.js','network.js','sw.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','assets/mapa-regional-16x16.png']);
 const mime = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.webmanifest':'application/manifest+json', '.svg':'image/svg+xml', '.png':'image/png', '.json':'application/json' };
 const fail = (status, message) => Object.assign(new Error(message), {status});
 const secretHash = token => createHash('sha256').update(token).digest('hex');
@@ -216,7 +216,7 @@ export function makeServer(dbPath = ':memory:') {
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') throw fail(405,'Método inválido.');
       const asset = path === '/' ? 'index.html' : path.slice(1);
-      if (!/^[\w.-]+$/.test(asset) || asset.startsWith('.') || !mime[extname(asset)] || ['server.js','package.json','package-lock.json'].includes(asset) || asset.endsWith('.test.js')) throw fail(404,'Arquivo não encontrado.');
+      if (!/^[\w./-]+$/.test(asset) || asset.split('/').some(part=>!part||part.startsWith('.')) || !mime[extname(asset)] || ['server.js','package.json','package-lock.json'].includes(asset) || asset.endsWith('.test.js')) throw fail(404,'Arquivo não encontrado.');
       if (!assets.has(asset)) throw fail(404,'Arquivo não encontrado.');
       const body = await readFile(resolve(root,asset)).catch(()=>{throw fail(404,'Arquivo não encontrado.');});
       res.writeHead(200,{'Content-Type':mime[extname(asset)],'Cache-Control':'no-cache'}).end(req.method === 'HEAD' ? undefined : body);
