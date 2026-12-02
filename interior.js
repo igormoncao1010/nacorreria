@@ -30,6 +30,7 @@ const definitions=[
   {kind:'street',width:7,points:[[140,246],[166,304],[218,326]]},
   {kind:'street',width:7,points:[[224,220],[276,266],[292,330]]}
 ];
+const junctionsByCity=new Map();
 
 const split=(road,centerX,centerZ)=>{
   const segments=[];
@@ -57,6 +58,25 @@ export function interiorRoadNetwork(seed,chunkX,chunkZ){
   }
   const half=HALF*scale;
   return {hub,centerX,centerZ,size:16,bounds:{left:centerX-half,right:centerX+half,top:centerZ-half,bottom:centerZ+half},roads,segments};
+}
+
+export function interiorJunctions(seed,chunkX,chunkZ){
+  const network=interiorRoadNetwork(seed,chunkX,chunkZ);if(!network)return [];
+  const key=`${seed}:${network.hub.id}`;if(junctionsByCity.has(key))return junctionsByCity.get(key);
+  const result=[];
+  for(let r=0;r<network.roads.length;r++)for(let q=r+1;q<network.roads.length;q++){
+    const roadA=network.roads[r],roadB=network.roads[q];
+    for(let i=1;i<roadA.points.length;i++)for(let j=1;j<roadB.points.length;j++){
+      const a=roadA.points[i-1],b=roadA.points[i],c=roadB.points[j-1],d=roadB.points[j],rx=b.x-a.x,rz=b.z-a.z,sx=d.x-c.x,sz=d.z-c.z,den=rx*sz-rz*sx;
+      if(Math.abs(den)<.001)continue;
+      const qx=c.x-a.x,qz=c.z-a.z,t=(qx*sz-qz*sx)/den,u=(qx*rz-qz*rx)/den;
+      if(t<0||t>1||u<0||u>1)continue;
+      const point={x:a.x+t*rx,z:a.z+t*rz,angle:Math.atan2(rx,rz),width:Math.max(roadA.width,roadB.width)};
+      if(result.some(other=>Math.hypot(point.x-other.x,point.z-other.z)<18))continue;
+      result.push(point);
+    }
+  }
+  junctionsByCity.set(key,result);return result;
 }
 
 function segmentDistance(x,z,{ax,az,bx,bz}){

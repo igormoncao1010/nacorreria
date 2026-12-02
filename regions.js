@@ -12,6 +12,9 @@ export const CITY_HUBS=[
   {id:'cima',name:'Cidade de Cima',x:-44,z:-45,region:4,scale:.82,rotation:-Math.PI/5,gridX:2.5,gridZ:2.4},
   {id:'sol',name:'Cidade do Sol',x:-40,z:40,region:3,scale:.86,rotation:Math.PI,gridX:3,gridZ:13}
 ];
+export const CITY_PLAZAS=[
+  {city:'centro',dx:0,dz:-2},{city:'aurora',dx:-2,dz:3},{city:'cima',dx:-2,dz:-2},{city:'sol',dx:0,dz:-1}
+];
 export const REGION_ANCHORS=[
   {id:'mountains',label:'Montanhas',gridX:1.5,gridZ:1.5,kind:'mountains'},
   {id:'forest-river',label:'Mata e rios',gridX:8.2,gridZ:4.5,kind:'river-forest'},

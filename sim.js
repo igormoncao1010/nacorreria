@@ -1,9 +1,9 @@
-import {trafficAt, signalAt, radarAt} from './traffic.js'
-import {regionAt,REGION_NAMES,nearestHub,isWilderness,HUB_RADIUS,HUB_SPACING,CITY_HUBS,WORLD_HALF} from './regions.js'
+import {signalAt, radarAt} from './traffic.js'
+import {regionAt,REGION_NAMES,nearestHub,isWilderness,HUB_RADIUS,HUB_SPACING,CITY_HUBS,WORLD_HALF,landscapeAt,CITY_PLAZAS} from './regions.js'
 import {PLACES,placeAt} from './places.js'
-import {ruralAt,ruralRoadDistance,ruralRoadCurve} from './rural.js'
-import {interiorRoadDistance,interiorRoute,snapToInteriorRoad} from './interior.js'
-import {regionalHighwayDistance} from './regional.js'
+import {ruralAt,ruralRoadDistance,riverDistance} from './rural.js'
+import {interiorRoadDistance,interiorRoute,interiorRoadNetwork,interiorJunctions,snapToInteriorRoad} from './interior.js'
+import {regionalHighwayDistance,REGIONAL_HIGHWAYS} from './regional.js'
 const BLOCK = 60
 const HALF_ROAD = 8
 const RESTAURANTS = PLACES
@@ -13,6 +13,59 @@ const STREETS = ['das Mangueiras', 'da Estação', 'do Ipê', 'das Palmeiras', '
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
 const grid = value => Math.round(value / BLOCK) * BLOCK
 const onStreet = (x, z, seed) => Math.abs(x)<WORLD_HALF-2&&Math.abs(z)<WORLD_HALF-2&&(ruralAt(seed,x,z) ? Math.min(ruralRoadDistance(x,z)-7.5,regionalHighwayDistance(x,z))<=1.4 : interiorRoadDistance(seed,x,z)<=1.4)
+const inWorld=(x,z)=>Math.abs(x)<WORLD_HALF-2&&Math.abs(z)<WORLD_HALF-2
+function onCarRoad(x,z,seed){return inWorld(x,z)&&(ruralAt(seed,x,z)?regionalHighwayDistance(x,z)<=1.4:interiorRoadDistance(seed,x,z)<=1.4)}
+function seededHash(x,z,seed){let n=Math.imul(x^seed,1597334677)^Math.imul(z+seed,3812015801);n=Math.imul(n^(n>>>16),2246822507);return ((n^(n>>>13))>>>0)/4294967296}
+function seedNumber(seed){let n=0;for(const c of String(seed))n=Math.imul(n,31)+c.charCodeAt(0)|0;return n}
+const sceneryCache=new Map();
+function sceneryAtChunk(seed,i,j){
+  const key=`${seed}:${i}:${j}`;if(sceneryCache.has(key))return sceneryCache.get(key);
+  const obstacles=[],numericSeed=seedNumber(seed),region=regionAt(i,j,seed),ox=i*BLOCK,oz=j*BLOCK;
+  if(isWilderness(region)){
+    const zone=landscapeAt(i,j,seed),count=zone==='mountains'?9:zone==='wetland'?16:['farmland','industrial','quarry','airport'].includes(zone)?5:30;
+    for(let n=0;n<count;n+=4){
+      const x=ox+9+seededHash(i*31+n,j*17,numericSeed)*45,z=oz+9+seededHash(i*13,j*41+n,numericSeed)*45;
+      if(ruralRoadDistance(x,z)>=10&&riverDistance(x,z)>=14)obstacles.push({x,z,r:.92,label:'árvore'});
+    }
+    if(seededHash(i,j,numericSeed)>.72){const x=ox+6+seededHash(j,i,numericSeed)*48,z=oz+6+seededHash(i,j+4,numericSeed)*48;if(ruralRoadDistance(x,z)>12&&riverDistance(x,z)>16)obstacles.push({x,z,r:.65,label:'poste'})}
+  }else if([0,3,4,5].includes(region)){
+    const hub=nearestHub(i,j),plaza=CITY_PLAZAS.find(item=>item.city===hub.id&&i===hub.x+item.dx&&j===hub.z+item.dz);
+    for(const point of interiorJunctions(seed,i,j)){
+      const x=point.x+Math.cos(point.angle)*(point.width+2.5),z=point.z-Math.sin(point.angle)*(point.width+2.5);
+      if(Math.floor(x/BLOCK)===i&&Math.floor(z/BLOCK)===j)obstacles.push({x,z,r:.65,label:'poste'});
+    }
+    if(plaza){for(const [dx,dz] of [[18,18],[42,42]])obstacles.push({x:ox+dx,z:oz+dz,r:1.05,label:'árvore'})}
+    else for(let iz=0;iz<2;iz++)for(let ix=0;ix<2;ix++){
+      const rnd=(a,b)=>seededHash(i*53+a,j*61+b,numericSeed),landmark=placeAt(seed,i,j).toUpperCase();
+      if(['HOSPITAL','AEROPORTO','BOMBEIROS','DELEGACIA'].some(name=>landmark.includes(name))){obstacles.push({x:ox+30,z:oz+30,w:40,d:38,label:'prédio'});break}
+      const id=ix+iz*2,x=ox+20+ix*20+(rnd(id,31)-.5)*9,z=oz+20+iz*20+(rnd(id,32)-.5)*8,w=10+rnd(id,1)*9,d=9+rnd(id,2)*10;
+      if(interiorRoadDistance(seed,x,z)<Math.max(w,d)*.62+4||region===3&&id>1&&rnd(id,33)>.42||region===5&&id>1)continue;
+      obstacles.push({x,z,w:w+1.1,d:d+1.1,label:'prédio'});
+    }
+  }
+  sceneryCache.set(key,obstacles);if(sceneryCache.size>8192)sceneryCache.delete(sceneryCache.keys().next().value);return obstacles;
+}
+function blockedByScenery(seed,x,z){
+  for(let j=Math.floor(z/BLOCK)-1;j<=Math.floor(z/BLOCK)+1;j++)for(let i=Math.floor(x/BLOCK)-1;i<=Math.floor(x/BLOCK)+1;i++){
+    for(const obstacle of sceneryAtChunk(seed,i,j)){
+      if(obstacle.r&&Math.hypot(x-obstacle.x,z-obstacle.z)<obstacle.r)return obstacle.label;
+      if(obstacle.w&&Math.abs(x-obstacle.x)<obstacle.w/2&&Math.abs(z-obstacle.z)<obstacle.d/2)return obstacle.label;
+    }
+  }
+  return '';
+}
+function nearestCarRoad(seed,x,z){
+  const hub=nearestHub(x/BLOCK,z/BLOCK),cityDistance=Math.hypot(x/BLOCK-hub.x,z/BLOCK-hub.z);
+  let lines=[];
+  if(cityDistance<=HUB_RADIUS+3){const network=interiorRoadNetwork(seed,Math.floor(x/BLOCK),Math.floor(z/BLOCK));if(network)lines=network.roads}
+  if(!lines.length)lines=REGIONAL_HIGHWAYS;
+  let best={distance:Infinity,x:0,z:0,angle:0};
+  for(const road of lines)for(let k=1;k<road.points.length;k++){
+    const a=road.points[k-1],b=road.points[k],dx=b.x-a.x,dz=b.z-a.z,size=dx*dx+dz*dz,t=size?Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/size)):0,px=a.x+dx*t,pz=a.z+dz*t,d=Math.hypot(px-x,pz-z);
+    if(d<best.distance&&inWorld(px,pz))best={distance:d,x:px,z:pz,angle:Math.atan2(dx,dz)};
+  }
+  return best;
+}
 
 function hash(key) {
   let value = 2166136261
@@ -127,23 +180,21 @@ export function tick(state, input = {}, dt = 0) {
     const oldX = state.x, oldZ = state.z
     const x = oldX + Math.sin(state.angle) * state.speed * step
     const z = oldZ + Math.cos(state.angle) * state.speed * step
-    if (onStreet(x, oldZ,state.seed)) state.x = x
-    if (onStreet(state.x, z,state.seed)) state.z = z
+    const carMode=state.riding&&state.vehicle==='car';
+    const canOccupy=(px,pz)=>inWorld(px,pz)&&(!carMode||onCarRoad(px,pz,state.seed))&&!blockedByScenery(state.seed,px,pz);
+    const blockedX=!canOccupy(x,oldZ);if(!blockedX)state.x=x;
+    const blockedZ=!canOccupy(state.x,z);if(!blockedZ)state.z=z;
+    if((blockedX||blockedZ)&&state.collisionCooldown===0&&Math.abs(state.speed)>1){
+      state.speed=0;state.collisionCooldown=1.1;
+      const obstacle=blockedByScenery(state.seed,blockedX?x:state.x,blockedZ?z:state.z);
+      if(obstacle)state.notice='O caminho está bloqueado por '+obstacle+'.';
+    }
     state.worldSeconds = (state.worldSeconds || 0) + step
     state.collisionCooldown = Math.max(0,(state.collisionCooldown || 0)-step)
-    const traffic = trafficAt(state.seed,state.x,state.z,state.worldSeconds)
-    const hitCar = traffic.cars.some(car => Math.abs(state.x-car.x)<(['bus','truck','firetruck','ambulance'].includes(car.kind)?2.25:1.8) && Math.abs(state.z-car.z)<(car.kind==='bus'?4.6:['truck','firetruck','ambulance'].includes(car.kind)?3.8:2.4))
-    const hitWalker = traffic.pedestrians.some(person => Math.hypot(state.x-person.x,state.z-person.z)<1.05)
-    if ((hitCar || hitWalker) && state.collisionCooldown===0) {
-      state.x=oldX; state.z=oldZ; state.speed=0; state.collisionCooldown=2
-      state.energy=Math.max(0,state.energy-(hitCar?12:5))
-      state.notice=hitCar?'Colisão com veículo. Energia reduzida.':'Colisão com pedestre. Energia reduzida.'
-      if(hitWalker && state.riding && ['motorcycle','car'].includes(state.vehicle)) state.policeAttention=Math.max(state.policeAttention,20)
-    }
     if (state.riding && ['motorcycle','car'].includes(state.vehicle) && Math.abs(state.speed)>0.5 && !ruralAt(state.seed,state.x,state.z)) {
-      const signal=signalAt(state.x,state.z,state.worldSeconds)
-      const crossed=oldZ<signal.z-5 && state.z>=signal.z-5 && Math.abs(state.x-signal.x-3)<3
-      if(crossed && !signal.verticalGreen) issueFine(state,45,'Avanço de sinal vermelho')
+      const signal=signalAt(state.x,state.z,state.worldSeconds,state.seed)
+      const beforeSignal=Math.hypot(oldX-signal.x,oldZ-signal.z),atSignal=Math.hypot(state.x-signal.x,state.z-signal.z)
+      if(signal.valid&&beforeSignal>6&&atSignal<=6&&!signal.verticalGreen)issueFine(state,45,'Avanço de sinal vermelho')
       const radar=radarAt(state.x,state.z)
       if(oldZ<radar && state.z>=radar && Math.abs(state.x-grid(state.x)-3)<3 && state.speed>30/3.6) issueFine(state,30,'Excesso de velocidade no radar')
     }
@@ -209,6 +260,7 @@ export function action(state, verb) {
       state.riding = !state.riding
       state.crouching = false
       state.speed = 0
+      if(state.riding&&state.vehicle==='car'&&!onCarRoad(state.x,state.z,state.seed)){const road=nearestCarRoad(state.seed,state.x,state.z);state.x=road.x;state.z=road.z;state.angle=road.angle}
       return state.riding ? 'Você entrou no veículo.' : 'Você saiu do veículo.'
     case 'buy-bicycle-pro': case 'buy-motorcycle': case 'buy-car': {
       const vehicle=verb.slice(4), price=VEHICLES[vehicle].price
@@ -219,12 +271,14 @@ export function action(state, verb) {
       state.ownedVehicles.push(vehicle)
       if(['motorcycle','car'].includes(vehicle))state.vehiclePlates[vehicle]=plateFor(state.seed,vehicle)
       state.vehicle=vehicle;state.riding=true;state.speed=0
+      if(vehicle==='car'&&!onCarRoad(state.x,state.z,state.seed)){const road=nearestCarRoad(state.seed,state.x,state.z);state.x=road.x;state.z=road.z;state.angle=road.angle}
       return 'Veículo comprado e pronto para usar.'
     }
     case 'use-bicycle': case 'use-bicycle-pro': case 'use-motorcycle': case 'use-car': {
       const vehicle=verb.slice(4)
       if(!state.ownedVehicles.includes(vehicle))return 'Compre este veículo primeiro.'
       state.vehicle=vehicle;state.riding=true;state.speed=0
+      if(vehicle==='car'&&!onCarRoad(state.x,state.z,state.seed)){const road=nearestCarRoad(state.seed,state.x,state.z);state.x=road.x;state.z=road.z;state.angle=road.angle}
       return 'Veículo selecionado.'
     }
     case 'camera':
@@ -290,17 +344,10 @@ export function restore(raw) {
     if (!Number.isFinite(value[field]) || Math.abs(value[field]) > Number.MAX_SAFE_INTEGER) invalid()
     state[field] = value[field]
   }
-  if(ruralAt(state.seed,state.x,state.z)&&!onStreet(state.x,state.z,state.seed)){
-    const roadX=Math.round(state.x/BLOCK)*BLOCK+ruralRoadCurve(state.z)
-    const roadZ=Math.round(state.z/BLOCK)*BLOCK+ruralRoadCurve(state.x)
-    if(Math.abs(state.x-roadX)<Math.abs(state.z-roadZ))state.x=roadX
-    else state.z=roadZ
-  }
-  if(!ruralAt(state.seed,state.x,state.z)&&!onStreet(state.x,state.z,state.seed)){
-    const migrated=snapToInteriorRoad(state.seed,state.x,state.z);state.x=migrated.x;state.z=migrated.z;state.angle=migrated.heading
-  }
+  if(!inWorld(state.x,state.z))invalid()
+  if(state.vehicle==='car'&&!onCarRoad(state.x,state.z,state.seed)){const road=nearestCarRoad(state.seed,state.x,state.z);state.x=road.x;state.z=road.z;state.angle=road.angle}
   if (['balance','distance','minutes','earned','expenses','completed','hunger','energy','reputation'].some(f => state[f]<0)
-    || !Number.isInteger(state.completed) || state.hunger>100 || state.energy>100 || state.reputation>5 || !onStreet(state.x,state.z,state.seed)) invalid()
+    || !Number.isInteger(state.completed) || state.hunger>100 || state.energy>100 || state.reputation>5) invalid()
   for (const field of ['firstPerson','riding']) {
     if (typeof value[field] !== 'boolean') invalid()
     state[field] = value[field]

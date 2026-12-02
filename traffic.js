@@ -1,6 +1,8 @@
 const BLOCK = 60;
 import {regionAt,isWilderness} from './regions.js';
 import {interiorRoadNetwork} from './interior.js';
+import {interiorJunctions} from './interior.js';
+import {REGIONAL_HIGHWAYS} from './regional.js';
 function hash(x, z, seed) {
   let n = 2166136261;
   for (const c of `${seed}:${x}:${z}`) n = Math.imul(n ^ c.charCodeAt(0), 16777619);
@@ -35,7 +37,7 @@ export function streetPosition(seed,lane,initial,speed,seconds,axis){
     const junctionX=axis==='z'?lane:junction*BLOCK;
     const junctionZ=axis==='z'?junction*BLOCK:lane;
     if(!isWilderness(regionAt(Math.floor(junctionX/BLOCK),Math.floor(junctionZ/BLOCK),seed))){
-      const signal=signalAt(junctionX,junctionZ,time);
+      const signal=signalAt(junctionX,junctionZ,time,seed);
       const green=axis==='z'?signal.verticalGreen:!signal.verticalGreen;
       if(!green){
         const offset=(junctionX+junctionZ)/BLOCK*3;
@@ -69,6 +71,28 @@ export function trafficAt(seed, x, z, seconds) {
       }
       return {cars,pedestrians};
     }
+  }
+  if(isWilderness(currentRegion)){
+    for(let roadIndex=0;roadIndex<REGIONAL_HIGHWAYS.length;roadIndex++){
+      const road=REGIONAL_HIGHWAYS[roadIndex],lengths=[];
+      const total=road.points.slice(1).reduce((sum,point,index)=>{const length=Math.hypot(point.x-road.points[index].x,point.z-road.points[index].z);lengths.push(length);return sum+length},0);
+      const locate=distance=>{let left=((distance%total)+total)%total;for(let i=0;i<lengths.length;i++){if(left<=lengths[i]){const a=road.points[i],b=road.points[i+1],t=left/lengths[i];return {x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,angle:Math.atan2(b.x-a.x,b.z-a.z)}}left-=lengths[i]}return {...road.points[0],angle:0}};
+      const count=Math.max(2,Math.floor(total/620)),speed=road.width>=12?11:7.5,offset=hash(roadIndex,37,seed)*total;
+      for(let n=0;n<count;n++){
+        const position=locate(seconds*speed+offset+n*total/count);
+        if(Math.abs(position.x-x)>250||Math.abs(position.z-z)>250||!isWilderness(regionAt(Math.floor(position.x/BLOCK),Math.floor(position.z/BLOCK),seed)))continue;
+        const id=`regional:${road.id}:${n}`;cars.push({id,kind:trafficKind(id,seed),...position,speed,axis:'curve'});
+      }
+    }
+    for(let i=Math.floor(x/BLOCK)-2;i<=Math.floor(x/BLOCK)+2;i++)for(let j=Math.floor(z/BLOCK)-2;j<=Math.floor(z/BLOCK)+2;j++){
+      if(!isWilderness(regionAt(i,j,seed)))continue;
+      for(let walkerId=0;walkerId<2;walkerId++){
+        const phase=seconds*(walkerId ? .18 : -.14)+hash(i,walkerId*13+j,seed)*Math.PI*2,radius=8+hash(j,i+walkerId,seed)*12;
+        const wx=i*BLOCK+30+Math.cos(phase)*radius,wz=j*BLOCK+30+Math.sin(phase)*radius;
+        if(Math.abs(wx-x)<175&&Math.abs(wz-z)<175)pedestrians.push({x:wx,z:wz,variant:(i+j+walkerId+10)%5});
+      }
+    }
+    return {cars,pedestrians};
   }
   for (let i = Math.floor(x / BLOCK) - 2; i <= Math.floor(x / BLOCK) + 2; i++) {
     const offset = hash(i, 7, seed) * 160;
@@ -108,11 +132,17 @@ export function trafficAt(seed, x, z, seconds) {
   }
   return {cars, pedestrians};
 }
-export function signalAt(x, z, seconds) {
+export function signalAt(x, z, seconds,seed='') {
+  if(seed){
+    const junction=interiorJunctions(seed,Math.floor(x/BLOCK),Math.floor(z/BLOCK)).reduce((best,point)=>Math.hypot(point.x-x,point.z-z)<best.distance?{...point,distance:Math.hypot(point.x-x,point.z-z)}:best,{distance:Infinity});
+    if(junction.distance>22)return {x,z,verticalGreen:true,valid:false};
+    const phase=Math.floor((seconds+(junction.x+junction.z)/BLOCK*3)/12)%2;
+    return {...junction,verticalGreen:phase===0,valid:true};
+  }
   const junctionX = Math.round(x / BLOCK) * BLOCK;
   const junctionZ = Math.round(z / BLOCK) * BLOCK;
   const phase = Math.floor((seconds + (junctionX + junctionZ) / BLOCK * 3) / 12) % 2;
-  return {x: junctionX, z: junctionZ, verticalGreen: phase === 0};
+  return {x: junctionX, z: junctionZ, verticalGreen: phase === 0,valid:true};
 }
 export function radarAt(x, z) {
   return Math.floor(z / BLOCK) * BLOCK + 31;

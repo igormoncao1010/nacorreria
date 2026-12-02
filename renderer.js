@@ -26,6 +26,9 @@ function mesh() {
     const tint=rgb(color).map(x=>x*light);
     for (const p of [a,b,c]) data.push(...p,...tint);
   }
+  function blade(a,b,c) {
+    for(const [point,color] of [[a,'#426d42'],[b,'#426d42'],[c,'#287c35']])data.push(...point,...rgb(color));
+  }
   function quad(a,b,c,d,color) { triangle(a,b,c,color); triangle(a,c,d,color); }
   function box(x,y,z,w,h,l,color) {
     const a=x-w/2,b=x+w/2,c=z-l/2,d=z+l/2,t=y+h;
@@ -51,15 +54,15 @@ function mesh() {
       quad(vertex(s,t),vertex(s,k),vertex(e,k),vertex(e,t),color);
     }
   }
-  return {data,triangle,quad,box,beam,oval};
+  return {data,triangle,blade,quad,box,beam,oval};
 }
 const walls=['#e7c69a','#dba67f','#e9d7b4','#f5c993','#c68163','#b8cbc1','#c59378','#f0cfaa'];
 const shops=['#b3513b','#17837f','#dc9641','#728f66','#c5774e'];
 import {trafficAt, signalAt, radarAt} from './traffic.js';
-import {regionAt,REGION_NAMES,isWilderness,landscapeAt} from './regions.js';
+import {regionAt,REGION_NAMES,isWilderness,landscapeAt,CITY_PLAZAS,nearestHub,CITY_HUBS} from './regions.js';
 import {placeAt} from './places.js';
 import {ruralHeight,ruralRoadHeight,regionalRoadHeight,ruralRoadCurve,ruralRoadDistance,riverCenter,riverZCenter,riverDistance,cityTerrainHeight,surfaceHeight} from './rural.js';
-import {interiorRoadDistance,interiorSegmentsAt} from './interior.js';
+import {interiorRoadDistance,interiorSegmentsAt,interiorJunctions} from './interior.js';
 import {regionalSegmentsAt} from './regional.js';
 function elevateCityMesh(m,i,j,worldSeed){for(let at=0;at<m.data.length;at+=6)m.data[at+1]+=cityTerrainHeight(worldSeed,i*60+m.data[at],j*60+m.data[at+2]);return m}
 function ruralDistrict(i,j,seed,worldSeed){
@@ -168,6 +171,16 @@ function ruralDistrict(i,j,seed,worldSeed){
       m.oval(x+.3,y+.28,z-.2,.42,.34,.46,'#567c48',7);
     }
   }
+  if(['forest','wetland','farmland','mountains'].includes(zone))for(let n=0;n<55;n++){
+    const x=3+hash(i*47+n,j*23,seed)*54,z=3+hash(i*17,j*37+n,seed)*54;
+    if(ruralRoadDistance(ox+x,oz+z)<12||riverDistance(ox+x,oz+z)<16)continue;
+    const y=surface(x,z),height=.45+hash(i+n,j-n,seed)*.48,width=.045+hash(j+n,i-n,seed)*.055;
+    m.blade([x-width,y+.02,z],[x+width,y+.02,z],[x+(hash(i,j+n,seed)-.5)*.12,y+height,z]);
+  }
+  if(isWilderness(regionAt(i,j,worldSeed))&&hash(i,j,seed)>.72){
+    const x=6+hash(j,i,seed)*48,z=6+hash(i,j+4,seed)*48;
+    if(ruralRoadDistance(ox+x,oz+z)>12&&riverDistance(ox+x,oz+z)>16){const y=surface(x,z);m.beam([x,y,z],[x,y+5.2,z],.105,'#755c3f');m.beam([x-1.1,y+4.6,z],[x+1.1,y+4.6,z],.07,'#755c3f')}
+  }
   return m;
 }
 function civicCampus(m,name){
@@ -237,6 +250,13 @@ function district(i,j,seed,worldSeed) {
   }
   if(region===4){for(let k=0;k<18;k++){const p=12+rnd(k,29)*35;box(p,.012,2+rnd(k,30)*3,.7,.012,.5,k%2?'#b99d78':'#826b4f')}}
   if(region===2){for(let k=0;k<4;k++)oval(19+k*8,.24,21+k*6,4,.05,3,'#688d84',8)}
+  const cityHub=nearestHub(i,j),plazaDef=CITY_PLAZAS.find(item=>item.city===cityHub.id),plaza=plazaDef&&i===cityHub.x+plazaDef.dx&&j===cityHub.z+plazaDef.dz;
+  if(plaza){
+    quad([20,.055,20],[40,.055,20],[40,.055,40],[20,.055,40],'#79a660');
+    for(let n=0;n<28;n++){const x=21+hash(i+n,j,seed)*18,z=21+hash(i,j+n,seed)*18,y=.06,height=.48+hash(i+n,j+n,seed)*.35;m.blade([x-.05,y,z],[x+.05,y,z],[x+(hash(j+n,i,seed)-.5)*.1,y+height,z])}
+    for(const [x,z] of [[18,18],[42,42]]){m.beam([x,.06,z],[x,2.5,z],.17,'#6b583e');m.oval(x,3.1,z,1.35,.9,1.35,'#557b4c')}
+    return elevateCityMesh(m,i,j,worldSeed);
+  }
   const landmark=placeAt(worldSeed,i,j).toUpperCase();
   if(['HOSPITAL','AEROPORTO','BOMBEIROS','DELEGACIA'].some(name=>landmark.includes(name))){
     civicCampus(m,landmark);
@@ -442,7 +462,7 @@ function largeVehicle(m,kind,paint,plate){
 function makeScene(canvas) {
   const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
   if(!gl) throw Error('A renderização da cidade requer WebGL.');
-  const vs='attribute vec3 point,color; uniform vec3 eye,offset; uniform vec2 heading,spin; uniform float pitch,grade,aspect,atmosphere; varying vec3 tint; varying float fog; varying vec3 surface; void main(){float ly=point.y*cos(grade)+point.z*sin(grade); float lz=point.z*cos(grade)-point.y*sin(grade); vec3 p=vec3(point.x*spin.y+lz*spin.x,ly,lz*spin.y-point.x*spin.x)+offset-eye; float d=dot(p.xz,heading); float u=p.x*heading.y-p.z*heading.x; float z=d*cos(pitch)-p.y*sin(pitch); float y=p.y*cos(pitch)+d*sin(pitch); gl_Position=vec4(u*1.65/aspect,y*1.65,z*1.0004-.22,z); tint=color; surface=point+offset; fog=smoothstep(66.,280.,z)*atmosphere;}';
+  const vs='attribute vec3 point,color; uniform vec3 eye,offset; uniform vec2 heading,spin; uniform float pitch,grade,aspect,atmosphere,clock; varying vec3 tint; varying float fog; varying vec3 surface; void main(){float plant=step(color.r,.23)*step(.42,color.g);float breeze=sin(clock*1.55+(point.x+offset.x)*.16+(point.z+offset.z)*.12);vec3 q=point;q.x+=breeze*.15*plant;q.z+=cos(clock*1.2+(point.x+offset.x)*.11)*.08*plant;float ly=q.y*cos(grade)+q.z*sin(grade);float lz=q.z*cos(grade)-q.y*sin(grade);vec3 p=vec3(q.x*spin.y+lz*spin.x,ly,lz*spin.y-q.x*spin.x)+offset-eye;float d=dot(p.xz,heading);float u=p.x*heading.y-p.z*heading.x;float z=d*cos(pitch)-p.y*sin(pitch);float y=p.y*cos(pitch)+d*sin(pitch);gl_Position=vec4(u*1.65/aspect,y*1.65,z*1.0004-.22,z);tint=color;surface=q+offset;fog=smoothstep(66.,280.,z)*atmosphere;}';
   const fs='precision mediump float; varying vec3 tint,surface; varying float fog; float grain(vec3 p){return fract(sin(dot(floor(p),vec3(127.1,311.7,74.7)))*43758.5453);} void main(){float fine=grain(surface*8.)-.5; float broad=grain(surface*1.4)-.5; vec3 material=tint*(1.+fine*.075+broad*.055); gl_FragColor=vec4(mix(material,vec3(.90,.77,.65),fog*.86),1.);}';
   function shader(type,source) {
     const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);
@@ -451,7 +471,7 @@ function makeScene(canvas) {
   }
   const p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,vs));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
-  const uniforms=Object.fromEntries(['eye','offset','heading','spin','pitch','grade','aspect','atmosphere'].map(n=>[n,gl.getUniformLocation(p,n)]));
+  const uniforms=Object.fromEntries(['eye','offset','heading','spin','pitch','grade','aspect','atmosphere','clock'].map(n=>[n,gl.getUniformLocation(p,n)]));
   const attrs=['point','color'].map(n=>gl.getAttribLocation(p,n));
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
   function upload(m) {
@@ -468,7 +488,7 @@ function makeScene(canvas) {
   const motos=Array.from({length:9},(_,i)=>{const m=mesh();bicycle(m,(i-4)/4);m.box(0,.78,-.08,.58,.46,.65,'#454a50');m.box(0,1.02,.32,.62,.25,.68,'#af4a36');return upload(m)});
   const cars=['#db9256','#a8c6bf','#be6857','#d6c8a8'].map(c=>{const m=mesh();car(m,c);return upload(m);});
   const police=mesh();car(police,'#e8edf0');police.box(0,1.7,0,.68,.14,.38,'#2762b4');
-  const lights=[false,true].map(green=>{const m=mesh();m.oval(0,5.15,0,.14,.14,.06,green?'#763f37':'#f14532',8);m.oval(0,4.45,0,.14,.14,.06,green?'#83f249':'#3b6336',8);return upload(m)});
+  const lights=[false,true].map(green=>{const m=mesh();m.beam([0,.05,0],[0,5.45,0],.11,'#343a3d');m.box(0,5.1,.2,.58,1.35,.42,'#272d30');m.oval(0,5.42,.43,.15,.15,.07,green?'#385f37':'#eb463c',8);m.oval(0,4.83,.43,.15,.15,.07,green?'#77e849':'#743c37',8);return upload(m)});
   const marker=mesh();marker.beam([0,.18,0],[0,3.7,0],.06,'#f5ce50');
   marker.oval(0,3.7,0,.42,.55,.42,'#ffbb30');
   const dust=mesh();dust.oval(0,0,0,.3,.16,.26,'#c4aa81',7);
@@ -488,7 +508,7 @@ export function draw(canvas,state,time=0) {
   const ratio=Math.min(globalThis.devicePixelRatio||1,1.5);
   const width=Math.max(1,Math.round(canvas.clientWidth*ratio)),height=Math.max(1,Math.round(canvas.clientHeight*ratio));
   if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
-  gl.viewport(0,0,width,height);gl.useProgram(p);
+  gl.viewport(0,0,width,height);gl.useProgram(p);gl.uniform1f(uniforms.clock,time/1000);
   gl.clearColor(.83,.82,.74,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const x=state.x||0,z=state.z||0,angle=state.angle||0,view=angle+(state.cameraYaw||0),first=!!state.firstPerson;
   const sin=Math.sin(view),cos=Math.cos(view),back=first?-.17:5.6;
@@ -546,7 +566,11 @@ export function draw(canvas,state,time=0) {
     const direction=Number.isFinite(vehicle.angle)?vehicle.angle:vehicle.axis==='x'?-Math.PI/2:0;
     render(s.vehicles.get(key),vehicle.x-x,surfaceHeight(state.seed,vehicle.x,vehicle.z),vehicle.z-z,direction,slopeAt(vehicle.x,vehicle.z,direction));
   }
-  for(let i=cx-2;i<=cx+2;i++)for(let j=cz-2;j<=cz+2;j++)if(!isWilderness(regionAt(i,j,state.seed))&&![0,3,4,5].includes(regionAt(i,j,state.seed)))render(s.lights[Number(signalAt(i*60,j*60,seconds).verticalGreen)],i*60+9.5-x,0,j*60+9.73-z);
+  for(const city of CITY_HUBS)for(const junction of interiorJunctions(state.seed,city.x,city.z)){
+    if(Math.abs(junction.x-x)>235||Math.abs(junction.z-z)>235)continue;
+    const px=junction.x+Math.cos(junction.angle)*(junction.width+2.5),pz=junction.z-Math.sin(junction.angle)*(junction.width+2.5),signal=signalAt(junction.x,junction.z,seconds,state.seed);
+    if(signal.valid)render(s.lights[Number(signal.verticalGreen)],px-x,surfaceHeight(state.seed,px,pz),pz-z,junction.angle);
+  }
   function person(ride,frame,shirt,skin,civilian=false,variant=0) {
     const key=[ride,frame,shirt,skin,civilian,variant].join(',');
     if(!s.people.has(key)){const m=mesh();courier(m,ride,frame*TAU/12,shirt,skin,civilian,variant);s.people.set(key,s.upload(m));}
