@@ -1,4 +1,4 @@
-import {regionAt,isWilderness,nearestHub} from './regions.js';
+import {regionAt,isWilderness,nearestHub,CITY_HUBS,REGION_ANCHORS} from './regions.js';
 export const PLACES=['Padaria do Sol','Cantina do Largo','Casa da Tapioca','Café da Praça','Hospital Santa Aurora','Escola Horizonte','Shopping Estação','Terminal Aeroporto','Corpo de Bombeiros','Delegacia Central','Posto da Serra'];
 export const INTERIOR_POIS=[
   {dx:0,dz:0,label:'Prefeitura do Sol',icon:'P'},
@@ -23,8 +23,9 @@ export function interiorPoisAt(seed,chunkX,chunkZ){
 }
 export function mapPois(seed){
   const result=[];
-  for(const hub of [{id:'centro',x:0,z:0},{id:'aurora',x:40,z:-40},{id:'cima',x:-40,z:-40}])for(const place of CITY_POIS[hub.id])result.push({...place,chunkX:hub.x+place.dx,chunkZ:hub.z+place.dz,x:(hub.x+place.dx)*60+30,z:(hub.z+place.dz)*60+30});
-  return result.concat(interiorPoisAt(seed,-40,40));
+  for(const hub of CITY_HUBS.filter(item=>CITY_POIS[item.id]))for(const place of CITY_POIS[hub.id])result.push({...place,chunkX:hub.x+place.dx,chunkZ:hub.z+place.dz,x:(hub.x+place.dx)*60+30,z:(hub.z+place.dz)*60+30});
+  result.push(...REGION_ANCHORS.map(place=>({...place,regional:true,icon:'★',x:(place.gridX-8)*480,z:(place.gridZ-8)*480})));
+  return result.concat(interiorPoisAt(seed,CITY_HUBS.find(hub=>hub.id==='sol').x,CITY_HUBS.find(hub=>hub.id==='sol').z));
 }
 export function placeAt(seed,chunkX,chunkZ){
   if(regionAt(chunkX,chunkZ,seed)===3){

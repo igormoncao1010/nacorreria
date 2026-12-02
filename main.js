@@ -6,7 +6,6 @@ import {regionAt,nearestHub,CITY_HUBS,WORLD_HALF,MAP_GRID_SIZE} from './regions.
 import {interiorRoadNetwork,snapToInteriorRoad} from './interior.js';
 import {REGIONAL_HIGHWAYS} from './regional.js';
 import {terrainHeight,riverCenter,riverZCenter} from './rural.js';
-const referenceMap=new Image();referenceMap.src='./assets/mapa-regional-16x16.png';
 const $=s=>document.querySelector(s), panel=$('#panel'), body=$('#body');
 const localAccess=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 let authenticated=localAccess,accountName='';
@@ -340,32 +339,22 @@ function map(canvas,scale,regional=false){
   const X=x=>w/2+(x-centerX)*scale,Y=z=>h/2-(z-centerZ)*scale;
   c.fillStyle=regional?'#75966a':interior?'#c7a866':'#82916f';c.fillRect(0,0,w,h);
   if(regional){
-    if(referenceMap.complete&&referenceMap.naturalWidth){
-      c.drawImage(referenceMap,0,0,w,h);
-      const mapLeft=30,mapTop=24,mapSize=canvas.width===320?260:canvas.width-48;
-      const mapX=x=>mapLeft+(x+WORLD_HALF)/(WORLD_HALF*2)*mapSize;
-      const mapY=z=>mapTop+(z+WORLD_HALF)/(WORLD_HALF*2)*mapSize;
-      c.save();c.beginPath();c.rect(mapLeft,mapTop,mapSize,mapSize);c.clip();
-      if(state.target){c.strokeStyle='#d7ff43';c.lineWidth=canvas.width===320?2:4;c.lineCap='round';c.lineJoin='round';c.beginPath();route(state,state.target).forEach((point,index)=>index?c.lineTo(mapX(point.x),mapY(point.z)):c.moveTo(mapX(point.x),mapY(point.z)));c.stroke();c.fillStyle='#fd633f';c.beginPath();c.arc(mapX(state.target.x),mapY(state.target.z),canvas.width===320?4:7,0,Math.PI*2);c.fill()}
-      for(const peer of peers){c.fillStyle='#4ee9ff';c.beginPath();c.arc(mapX(peer.x),mapY(peer.z),canvas.width===320?3:6,0,Math.PI*2);c.fill()}
-      c.fillStyle='#fff';c.strokeStyle='#16221d';c.lineWidth=2;c.beginPath();c.arc(mapX(state.x),mapY(state.z),canvas.width===320?4:8,0,Math.PI*2);c.fill();c.stroke();c.restore();return;
-    }
     const terrainStep=WORLD_HALF*2/32;
     for(let ix=0;ix<32;ix++)for(let iz=0;iz<32;iz++){
       const x=-WORLD_HALF+(ix+.5)*terrainStep,z=-WORLD_HALF+(iz+.5)*terrainStep,height=terrainHeight(state.seed,x,z);
       c.fillStyle=height>50?'#8a745d':height>30?'#78805d':height>12?'#6f9464':height>1?'#78a372':'#63958a';
       c.fillRect(X(x-terrainStep/2),Y(z+terrainStep/2),terrainStep*scale+1,terrainStep*scale+1);
     }
-    c.strokeStyle='#4e9fae';c.lineWidth=3;
-    for(const line of [-1,0,1]){c.beginPath();for(let z=-WORLD_HALF;z<=WORLD_HALF;z+=80){const x=riverCenter(1830+line*3600,z);z===-WORLD_HALF?c.moveTo(X(x),Y(z)):c.lineTo(X(x),Y(z))}c.stroke()}
-    for(const line of [-1,0,1]){c.beginPath();for(let x=-WORLD_HALF;x<=WORLD_HALF;x+=80){const z=riverZCenter(x,1260+line*3000);x===-WORLD_HALF?c.moveTo(X(x),Y(z)):c.lineTo(X(x),Y(z))}c.stroke()}
+    c.strokeStyle='#4e9fae';c.lineWidth=Math.max(2,10*scale);c.lineCap='round';c.lineJoin='round';
+    const rivers=[[[0,6.4],[1.2,6.1],[2.8,6.5],[3.6,7.1],[4.8,7],[5.9,6.3],[6.8,5.9],[7.8,5.5],[9,5.2],[10.1,5.5],[11.5,6.1],[12.4,7],[13.6,7.4],[15.9,7.8]],[[12.1,-.1],[12.5,1.4],[13.1,2.8],[13.3,4.4],[12.9,5.9],[13.1,7.2],[13.6,8.1],[13.3,9.5],[13.8,11],[14.7,12.2],[15.4,13.6],[16.1,14.1]],[[8.4,12.5],[9.5,13],[10.6,13.7],[11.4,14.2],[12.2,14.5],[13,14.3],[14.1,14.6],[15.2,15.4]]];
+    for(const line of rivers){c.beginPath();line.forEach(([gx,gz],index)=>index?c.lineTo(X((gx-8)*480),Y((gz-8)*480)):c.moveTo(X((gx-8)*480),Y((gz-8)*480)));c.stroke()}
     c.strokeStyle='#9db08b';c.lineWidth=.6;
     const cell=WORLD_HALF*2/MAP_GRID_SIZE;
     for(let n=0;n<=MAP_GRID_SIZE;n++){const at=-WORLD_HALF+n*cell;c.beginPath();c.moveTo(X(at),Y(-WORLD_HALF));c.lineTo(X(at),Y(WORLD_HALF));c.stroke();c.beginPath();c.moveTo(X(-WORLD_HALF),Y(at));c.lineTo(X(WORLD_HALF),Y(at));c.stroke()}
     c.strokeStyle='#343a38';c.lineWidth=7;c.lineCap='round';c.lineJoin='round';
     for(const road of REGIONAL_HIGHWAYS){c.beginPath();road.points.forEach((point,index)=>index?c.lineTo(X(point.x),Y(point.z)):c.moveTo(X(point.x),Y(point.z)));c.stroke()}
     for(const city of CITY_HUBS){const network=interiorRoadNetwork(state.seed,city.x,city.z);if(!network)continue;for(const road of network.roads){c.strokeStyle=road.kind==='highway'?'#3d4341':road.kind==='avenue'?'#545650':'#65645b';c.lineWidth=Math.max(1.1,road.width*2*scale);c.beginPath();road.points.forEach((point,index)=>index?c.lineTo(X(point.x),Y(point.z)):c.moveTo(X(point.x),Y(point.z)));c.stroke()}c.fillStyle='#fff5d6';c.font='bold 11px Segoe UI';c.textAlign='center';c.fillText(city.name,X(network.centerX),Y(network.centerZ)-12)}
-    for(const poi of mapPois(state.seed)){c.fillStyle='#f4c13e';c.beginPath();c.arc(X(poi.x),Y(poi.z),2.4,0,Math.PI*2);c.fill()}
+    for(const poi of mapPois(state.seed)){c.fillStyle=poi.regional?'#ffda67':'#f4c13e';c.beginPath();c.arc(X(poi.x),Y(poi.z),poi.regional?2.8:2.4,0,Math.PI*2);c.fill();if(poi.regional&&w>380){c.font='8px Segoe UI';c.textAlign='left';c.fillStyle='#fff4d4';c.fillText(poi.label,X(poi.x)+4,Y(poi.z)-3)}}
     if(state.target){c.strokeStyle='#dff35e';c.lineWidth=2;c.beginPath();route(state,state.target).forEach((point,index)=>index?c.lineTo(X(point.x),Y(point.z)):c.moveTo(X(point.x),Y(point.z)));c.stroke()}
     for(const peer of peers){c.fillStyle='#79ddff';c.fillRect(X(peer.x)-2,Y(peer.z)-2,4,4)}
     c.fillStyle='white';c.beginPath();c.arc(X(state.x),Y(state.z),3.2,0,Math.PI*2);c.fill();return;

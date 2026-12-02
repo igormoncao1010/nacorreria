@@ -56,7 +56,7 @@ function mesh() {
 const walls=['#e7c69a','#dba67f','#e9d7b4','#f5c993','#c68163','#b8cbc1','#c59378','#f0cfaa'];
 const shops=['#b3513b','#17837f','#dc9641','#728f66','#c5774e'];
 import {trafficAt, signalAt, radarAt} from './traffic.js';
-import {regionAt,REGION_NAMES,isWilderness} from './regions.js';
+import {regionAt,REGION_NAMES,isWilderness,landscapeAt} from './regions.js';
 import {placeAt} from './places.js';
 import {ruralHeight,ruralRoadHeight,regionalRoadHeight,ruralRoadCurve,ruralRoadDistance,riverCenter,riverZCenter,riverDistance,cityTerrainHeight,surfaceHeight} from './rural.js';
 import {interiorRoadDistance,interiorSegmentsAt} from './interior.js';
@@ -64,6 +64,7 @@ import {regionalSegmentsAt} from './regional.js';
 function elevateCityMesh(m,i,j,worldSeed){for(let at=0;at<m.data.length;at+=6)m.data[at+1]+=cityTerrainHeight(worldSeed,i*60+m.data[at],j*60+m.data[at+2]);return m}
 function ruralDistrict(i,j,seed,worldSeed){
   const m=mesh(),ox=i*60,oz=j*60;
+  const zone=landscapeAt(i,j,worldSeed);
   const h=(x,z)=>ruralHeight(worldSeed,ox+x,oz+z);
   const road=(x,z)=>ruralRoadHeight(worldSeed,ox+x,oz+z)+.045;
   const surface=(x,z)=>{
@@ -72,20 +73,22 @@ function ruralDistrict(i,j,seed,worldSeed){
     return u>=v?a+(b-a)*u+(c-b)*v:a+(c-d)*u+(d-a)*v;
   };
   for(let z=0;z<60;z+=5)for(let x=0;x<60;x+=5){
-    const color=ruralRoadDistance(ox+x+2.5,oz+z+2.5)<10?'#93734f':hash(i*60+x,j*60+z,seed)>.54?'#789b62':'#84a766';
+    const roadHere=ruralRoadDistance(ox+x+2.5,oz+z+2.5)<10;
+    const color=roadHere?'#93734f':zone==='mountains'?'#9b795d':zone==='farmland'?'#9a9b55':zone==='industrial'||zone==='quarry'?'#8c8b78':zone==='wetland'?'#73977b':hash(i*60+x,j*60+z,seed)>.54?'#789b62':'#84a766';
     m.quad([x,h(x,z),z],[x+5,h(x+5,z),z],[x+5,h(x+5,z+5),z+5],[x,h(x,z+5),z+5],color);
   }
-  for(let z=0;z<60;z+=5){
-    const a=riverCenter(ox+30,oz+z)-ox,b=riverCenter(ox+30,oz+z+5)-ox;
-    if(Math.min(a,b)>73||Math.max(a,b)<-13)continue;
-    m.quad([a-11,-1.15,z],[a+11,-1.15,z],[b+11,-1.15,z+5],[b-11,-1.15,z+5],'#468e9b');
-    m.quad([a-9,-1.12,z],[a+9,-1.12,z],[b+9,-1.12,z+5],[b-9,-1.12,z+5],'#5aaab4');
-  }
-  for(let x=0;x<60;x+=5){
-    const a=riverZCenter(ox+x,oz+30)-oz,b=riverZCenter(ox+x+5,oz+30)-oz;
-    if(Math.min(a,b)>73||Math.max(a,b)<-13)continue;
-    m.quad([x,-1.16,a-11],[x+5,-1.16,b-11],[x+5,-1.16,b+11],[x,-1.16,a+11],'#468e9b');
-    m.quad([x,-1.13,a-9],[x+5,-1.13,b-9],[x+5,-1.13,b+9],[x,-1.13,a+9],'#5aaab4');
+  const rivers=[[[0,6.4],[1.2,6.1],[2.8,6.5],[3.6,7.1],[4.8,7],[5.9,6.3],[6.8,5.9],[7.8,5.5],[9,5.2],[10.1,5.5],[11.5,6.1],[12.4,7],[13.6,7.4],[15.9,7.8]],[[12.1,-.1],[12.5,1.4],[13.1,2.8],[13.3,4.4],[12.9,5.9],[13.1,7.2],[13.6,8.1],[13.3,9.5],[13.8,11],[14.7,12.2],[15.4,13.6],[16.1,14.1]],[[8.4,12.5],[9.5,13],[10.6,13.7],[11.4,14.2],[12.2,14.5],[13,14.3],[14.1,14.6],[15.2,15.4]]];
+  for(const line of rivers)for(let n=1;n<line.length;n++){
+    const a={x:(line[n-1][0]-8)*480,z:(line[n-1][1]-8)*480},b={x:(line[n][0]-8)*480,z:(line[n][1]-8)*480};
+    const length=Math.hypot(b.x-a.x,b.z-a.z),steps=Math.ceil(length/12);
+    for(let step=0;step<steps;step++){
+      const t=step/steps,u=(step+1)/steps,ax=a.x+(b.x-a.x)*t,az=a.z+(b.z-a.z)*t,bx=a.x+(b.x-a.x)*u,bz=a.z+(b.z-a.z)*u;
+      if(Math.max(ax,bx)<ox-13||Math.min(ax,bx)>ox+73||Math.max(az,bz)<oz-13||Math.min(az,bz)>oz+73)continue;
+      const dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz)||1,nx=-dz/len*11,nz=dx/len*11;
+      const endY=h(bx,bz)-.16;
+      m.quad([ax-ox+nx,h(ax,az)-.14,az-oz+nz],[bx-ox+nx,endY,bz-oz+nz],[bx-ox-nx,endY,bz-oz-nz],[ax-ox-nx,h(ax,az)-.14,az-oz-nz],'#468e9b');
+      m.quad([ax-ox+nx*.72,h(ax,az)-.1,az-oz+nz*.72],[bx-ox+nx*.72,endY+.02,bz-oz+nz*.72],[bx-ox-nx*.72,endY+.02,bz-oz-nz*.72],[ax-ox-nx*.72,h(ax,az)-.1,az-oz-nz*.72],'#5aaab4');
+    }
   }
   for(let p=0;p<60;p+=3){
     const a=ruralRoadCurve(oz+p),b=ruralRoadCurve(oz+p+3);
@@ -116,6 +119,32 @@ function ruralDistrict(i,j,seed,worldSeed){
       m.beam([mx+nx*1.12,my+10,mz+nz*1.12],[mx-nx*1.12,my+10,mz-nz*1.12],.25,'#d7d8cf');
     }
   }
+  if(zone==='airport'){
+    const gx=i/8+8,gz=j/8+8;
+    if(gx<2.9&&gz>13.7){
+      for(let z=0;z<60;z+=4)m.quad([0,road(0,z)+.08,z],[60,road(60,z)+.08,z],[60,road(60,z+4)+.08,z+4],[0,road(0,z+4)+.08,z+4],'#555d5d');
+      for(let x=0;x<60;x+=6)m.box(x,.16,30,2.8,.06,.35,'#f1eedb');
+      if((i+j)%3===0){m.box(30,.3,12,38,10,19,'#c9d4cc');m.box(30,10.5,12,40,.5,21,'#477c88')}
+    }
+  }
+  if(zone==='industrial'){
+    if((i+j)%3===0){m.box(30,.3,30,43,12,38,'#9b8f7b');m.box(30,12.5,30,45,.5,40,'#655c50');for(const x of [18,25,35,42])m.box(x,5,10,4,8,.2,'#58777a')}
+    if((i*3+j)%7===0){m.beam([43,0,43],[43,33,43],2.1,'#77726a');m.oval(43,34,43,3.2,2,3.2,'#b2aaa0')}
+  }
+  if(zone==='quarry'){
+    for(let level=0;level<4;level++){const inset=level*7,y=8+level*5;m.quad([inset,y,0],[60-inset,y,0],[60-inset,y,60],[inset,y,60],level%2?'#918878':'#a0937e')}
+    m.box(31,29,30,11,3,8,'#cda24f');m.beam([27,20,30],[27,30,30],.34,'#55534c');m.beam([27,30,30],[35,30,30],.4,'#55534c');
+  }
+  if(zone==='dam'&&Math.abs(oz+30-2976)<38&&i>=24&&i<=48){
+    const y=h(30,30)+.2;
+    m.box(30,y+7,30,58,15,10,'#858b87');
+    m.box(30,y+14.7,30,58,.45,11,'#d4d5ce');
+    for(const x of [8,20,32,44,56])m.box(x,y+8,30,1.2,15,.8,'#59625f');
+  }
+  if(zone==='farmland'){
+    for(let k=0;k<10;k++){const x=6+k*5;for(let z=3;z<58;z+=4)m.beam([x,h(x,z)+.12,z],[x+1.6,h(x+1.6,z+4)+.12,z+4],.08,k%3?'#7f8c3e':'#b49a45')}
+    if((i+j)%4===0){m.box(30,.35,30,16,4,13,'#b58a5e');m.box(30,4.5,30,17,.55,14,'#a75e3e')}
+  }
   const crossing=riverCenter(ox+30,oz)-ox;
   if(crossing>15&&crossing<45)for(const side of [-1,1]){
     const z=side*7.8;
@@ -125,7 +154,8 @@ function ruralDistrict(i,j,seed,worldSeed){
       m.beam([mid,base-.3,ruralRoadCurve(ox+mid)+z],[mid,base+.9,ruralRoadCurve(ox+mid)+z],.08,'#6e756e');
     }
   }
-  for(let n=0;n<38;n++){
+  const vegetation=zone==='mountains'?9:zone==='wetland'?16:zone==='farmland'||zone==='industrial'||zone==='quarry'?5:30;
+  for(let n=0;n<vegetation;n++){
     const x=9+hash(i*31+n,j*17,seed)*45,z=9+hash(i*13,j*41+n,seed)*45;
     if(ruralRoadDistance(ox+x,oz+z)<10||riverDistance(ox+x,oz+z)<14)continue;
     const y=surface(x,z),tree=n%4===0;
