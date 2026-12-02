@@ -1,8 +1,10 @@
 import {fresh,restore,tick,action,offer,route} from './sim.js';
 import {draw} from './renderer.js';
 import {createRoom,joinRoom,leaveRoom,syncRoom,roomInfo,resumeRoom,execRoomAction,pollSocial,sendSocial} from './network.js';
-import {interiorPoisAt} from './places.js';
-import {regionAt,nearestHub} from './regions.js';
+import {interiorPoisAt,mapPois} from './places.js';
+import {regionAt,nearestHub,CITY_HUBS,WORLD_HALF,MAP_GRID_SIZE} from './regions.js';
+import {interiorRoadNetwork,snapToInteriorRoad} from './interior.js';
+import {REGIONAL_HIGHWAYS} from './regional.js';
 const $=s=>document.querySelector(s), panel=$('#panel'), body=$('#body');
 const localAccess=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 let authenticated=localAccess,accountName='';
@@ -49,7 +51,7 @@ async function enterPublic(){
 }
 async function resumeExistingRoom(){
   const r=await resumeRoom();
-  if(r){slot='sala-'+r.code+'-'+r.id;state=slots[slot]?restore(slots[slot]):fresh(r.seed,r.name);Object.assign(state,{x:r.x,z:r.z,angle:r.angle,riding:r.riding,vehicle:r.vehicle||state.vehicle});refresh()}
+  if(r){slot='sala-'+r.code+'-'+r.id;state=slots[slot]?restore(slots[slot]):fresh(r.seed,r.name);const position=snapToInteriorRoad(state.seed,r.x,r.z);Object.assign(state,{x:position.x,z:position.z,angle:Number.isFinite(r.angle)?r.angle:position.heading,riding:r.riding,vehicle:r.vehicle||state.vehicle});refresh()}
 }
 async function checkLogin(){
   if(localAccess){resumeExistingRoom().catch(()=>{});return}
@@ -109,7 +111,7 @@ function renderPhone(){
     }
   }else if(phoneTab==='route'){
     add('h3','Navegação');add('p',state.target?state.target.label:'Aceite um pedido para ver a rota.');
-    const canvas=add('canvas','','phone-map');canvas.width=canvas.height=320;map(canvas,1.5);
+    const canvas=add('canvas','','phone-map');canvas.width=canvas.height=320;map(canvas,1.5,true);
     const hereX=Math.floor(state.x/60),hereZ=Math.floor(state.z/60),interiorPois=regionAt(hereX,hereZ,state.seed)===3?interiorPoisAt(state.seed,hereX,hereZ):[];
     if(interiorPois.length)add('p',interiorPois.map(point=>point.icon+' '+point.label).join(' · '),'phone-poi-list');
     if(state.target)add('p','Siga a linha verde até o marcador laranja.','phone-muted');
@@ -327,17 +329,37 @@ function worlds(){open('Meus mundos');for(const [id,s] of Object.entries(slots))
 const name=field('Nome do personagem',''),seed=field('Seed do mundo','Vila Aurora');button('Criar mundo',()=>{slot='w'+Date.now();state=fresh(seed.value.trim()||'Vila Aurora',name.value.trim()||'Entregador');enter()});
 button('Importar backup',()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{try{const s=restore(await i.files[0].text());slot='w'+Date.now();state=s;enter()}catch{alert('Arquivo de mundo inválido.')}};i.click()})}
 function backup(){const url=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='na-correria-mundo.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function map(canvas,scale){
+function map(canvas,scale,regional=false){
   const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
   const chunkX=Math.floor(state.x/60),chunkZ=Math.floor(state.z/60),interior=regionAt(chunkX,chunkZ,state.seed)===3;
-  const hub=nearestHub(chunkX,chunkZ),centerX=interior?hub.x*60+30:state.x,centerZ=interior?hub.z*60+30:state.z;
-  if(interior)scale=.46;
+  const hub=nearestHub(chunkX,chunkZ),centerX=regional?0:interior?hub.x*60+30:state.x,centerZ=regional?0:interior?hub.z*60+30:state.z;
+  if(regional)scale=(Math.min(w,h)-12)/(WORLD_HALF*2);
+  if(interior&&!regional)scale=.46;
   const X=x=>w/2+(x-centerX)*scale,Y=z=>h/2-(z-centerZ)*scale;
-  c.fillStyle=interior?'#c7a866':'#82916f';c.fillRect(0,0,w,h);
-  c.strokeStyle='#4b4d48';c.lineWidth=16*scale;c.lineCap='round';
+  c.fillStyle=regional?'#75966a':interior?'#c7a866':'#82916f';c.fillRect(0,0,w,h);
+  if(regional){
+    c.strokeStyle='#9db08b';c.lineWidth=.6;
+    const cell=WORLD_HALF*2/MAP_GRID_SIZE;
+    for(let n=0;n<=MAP_GRID_SIZE;n++){const at=-WORLD_HALF+n*cell;c.beginPath();c.moveTo(X(at),Y(-WORLD_HALF));c.lineTo(X(at),Y(WORLD_HALF));c.stroke();c.beginPath();c.moveTo(X(-WORLD_HALF),Y(at));c.lineTo(X(WORLD_HALF),Y(at));c.stroke()}
+    c.strokeStyle='#343a38';c.lineWidth=7;c.lineCap='round';c.lineJoin='round';
+    for(const road of REGIONAL_HIGHWAYS){c.beginPath();road.points.forEach((point,index)=>index?c.lineTo(X(point.x),Y(point.z)):c.moveTo(X(point.x),Y(point.z)));c.stroke()}
+    for(const city of CITY_HUBS){const network=interiorRoadNetwork(state.seed,city.x,city.z);if(!network)continue;for(const road of network.roads){c.strokeStyle=road.kind==='highway'?'#3d4341':road.kind==='avenue'?'#545650':'#65645b';c.lineWidth=Math.max(1.1,road.width*2*scale);c.beginPath();road.points.forEach((point,index)=>index?c.lineTo(X(point.x),Y(point.z)):c.moveTo(X(point.x),Y(point.z)));c.stroke()}c.fillStyle='#fff5d6';c.font='bold 11px Segoe UI';c.textAlign='center';c.fillText(city.name,X(network.centerX),Y(network.centerZ)-12)}
+    for(const poi of mapPois(state.seed)){c.fillStyle='#f4c13e';c.beginPath();c.arc(X(poi.x),Y(poi.z),2.4,0,Math.PI*2);c.fill()}
+    if(state.target){c.strokeStyle='#dff35e';c.lineWidth=2;c.beginPath();route(state,state.target).forEach((point,index)=>index?c.lineTo(X(point.x),Y(point.z)):c.moveTo(X(point.x),Y(point.z)));c.stroke()}
+    for(const peer of peers){c.fillStyle='#79ddff';c.fillRect(X(peer.x)-2,Y(peer.z)-2,4,4)}
+    c.fillStyle='white';c.beginPath();c.arc(X(state.x),Y(state.z),3.2,0,Math.PI*2);c.fill();return;
+  }
+  c.strokeStyle='#4b4d48';c.lineWidth=16*scale;c.lineCap='round';c.lineJoin='round';
   const left=centerX-w/2/scale-60,right=centerX+w/2/scale+60,top=centerZ-h/2/scale-60,bottom=centerZ+h/2/scale+60;
-  for(let x=Math.floor(left/60)*60;x<right;x+=60){c.beginPath();c.moveTo(X(x),Y(top));if(interior)c.quadraticCurveTo(X(x+22*Math.sin(x/170)),Y(centerZ),X(x-12*Math.cos(x/130)),Y(bottom));else c.lineTo(X(x),Y(bottom));c.stroke()}
-  for(let z=Math.floor(top/60)*60;z<bottom;z+=60){c.beginPath();c.moveTo(X(left),Y(z));if(interior)c.quadraticCurveTo(X(centerX),Y(z+20*Math.cos(z/150)),X(right),Y(z-10*Math.sin(z/120)));else c.lineTo(X(right),Y(z));c.stroke()}
+  if(interior){
+    const network=interiorRoadNetwork(state.seed,chunkX,chunkZ);
+    c.strokeStyle='#8f7b58';c.lineWidth=.5;
+    for(let n=-8;n<=8;n++){c.beginPath();c.moveTo(X(centerX+n*60),Y(network.bounds.top));c.lineTo(X(centerX+n*60),Y(network.bounds.bottom));c.stroke();c.beginPath();c.moveTo(X(network.bounds.left),Y(centerZ+n*60));c.lineTo(X(network.bounds.right),Y(centerZ+n*60));c.stroke()}
+    for(const road of network.roads){c.strokeStyle=road.kind==='highway'?'#343a38':road.kind==='avenue'?'#4b4d48':'#5b5850';c.lineWidth=road.width*2*scale;c.beginPath();road.points.forEach((point,index)=>index?c.lineTo(X(point.x),Y(point.z)):c.moveTo(X(point.x),Y(point.z)));c.stroke()}
+  }else{
+    for(let x=Math.floor(left/60)*60;x<right;x+=60){c.beginPath();c.moveTo(X(x),Y(top));c.lineTo(X(x),Y(bottom));c.stroke()}
+    for(let z=Math.floor(top/60)*60;z<bottom;z+=60){c.beginPath();c.moveTo(X(left),Y(z));c.lineTo(X(right),Y(z));c.stroke()}
+  }
   if(interior){
     c.font='bold 8px Segoe UI';c.textAlign='center';c.textBaseline='top';
     for(const poi of interiorPoisAt(state.seed,chunkX,chunkZ)){

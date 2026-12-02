@@ -1,7 +1,9 @@
 import {trafficAt, signalAt, radarAt} from './traffic.js'
-import {regionAt,REGION_NAMES,nearestHub,isWilderness,HUB_RADIUS,HUB_SPACING} from './regions.js'
+import {regionAt,REGION_NAMES,nearestHub,isWilderness,HUB_RADIUS,HUB_SPACING,CITY_HUBS,WORLD_HALF} from './regions.js'
 import {PLACES,placeAt} from './places.js'
 import {ruralAt,ruralRoadDistance,ruralRoadCurve} from './rural.js'
+import {interiorRoadDistance,interiorRoute,snapToInteriorRoad} from './interior.js'
+import {regionalHighwayDistance} from './regional.js'
 const BLOCK = 60
 const HALF_ROAD = 8
 const RESTAURANTS = PLACES
@@ -10,7 +12,7 @@ export function plateFor(seed,vehicle){return 'NC'+String(hash(seed+'|'+vehicle)
 const STREETS = ['das Mangueiras', 'da Estação', 'do Ipê', 'das Palmeiras', 'do Mercado']
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
 const grid = value => Math.round(value / BLOCK) * BLOCK
-const onStreet = (x, z, seed) => ruralAt(seed,x,z) ? ruralRoadDistance(x,z)<=7.5 : Math.min(Math.abs(x - grid(x)), Math.abs(z - grid(z))) <= 10.8
+const onStreet = (x, z, seed) => Math.abs(x)<WORLD_HALF-2&&Math.abs(z)<WORLD_HALF-2&&(ruralAt(seed,x,z) ? Math.min(ruralRoadDistance(x,z)-7.5,regionalHighwayDistance(x,z))<=1.4 : interiorRoadDistance(seed,x,z)<=1.4)
 
 function hash(key) {
   let value = 2166136261
@@ -19,10 +21,11 @@ function hash(key) {
 }
 
 export function fresh(seed = 'primavera', name = 'Entregador') {
+  const normalizedSeed=String(seed).trim().slice(0,80)||'primavera',spawn=snapToInteriorRoad(normalizedSeed,0,0)
   return {
-    version: 1, seed: String(seed).trim().slice(0, 80) || 'primavera',
+    version: 1, seed: normalizedSeed,
     name: String(name).trim().slice(0, 32) || 'Entregador',
-    x: 0, z: 0, angle: 0, speed: 0, riding: false, firstPerson: false,
+    x: spawn.x, z: spawn.z, angle: spawn.heading, speed: 0, riding: false, firstPerson: false,
     balance: 100, completed: 0, distance: 0, phase: 'idle', target: null,
     hunger: 100, thirst: 100, energy: 100, minutes: 480, earned: 0, expenses: 0,
     order: null, reputation: 0, skin: '#a66c48', shirt: '#c5e543',
@@ -51,6 +54,8 @@ function nearestSettled(seed,cx,cz){
 
 export function route(start, end) {
   if (!end) return []
+  const cityPath=interiorRoute(start.seed||end.seed||'',start,end)
+  if(cityPath)return cityPath
   const paths = []
   if (grid(start.x) === grid(end.x) && Math.max(Math.abs(start.x-grid(start.x)), Math.abs(end.x-grid(end.x))) <= HALF_ROAD)
     paths.push([start, {x: start.x, z: end.z}, end])
@@ -80,18 +85,18 @@ export function offer(state) {
     label: ''
   }
   if(state.completed%4===0){
-    const hub=nearestHub(gx/BLOCK,gz/BLOCK),direction=(key>>>9)%4;
-    const farX=hub.x+[1,-1,0,0][direction]*HUB_SPACING;
-    const farZ=hub.z+[0,0,1,-1][direction]*HUB_SPACING;
-    dropoff.x=(farX+2)*BLOCK+7;dropoff.z=(farZ+2)*BLOCK+19;
+    const far=CITY_HUBS[(key>>>9)%CITY_HUBS.length];
+    dropoff.x=(far.x+2)*BLOCK+7;dropoff.z=(far.z+2)*BLOCK+19;
   }
+  if(!ruralAt(state.seed,pickup.x,pickup.z))Object.assign(pickup,snapToInteriorRoad(state.seed,pickup.x,pickup.z))
+  if(!ruralAt(state.seed,dropoff.x,dropoff.z))Object.assign(dropoff,snapToInteriorRoad(state.seed,dropoff.x,dropoff.z))
   if(ruralAt(state.seed,dropoff.x,dropoff.z)){
     const settled=nearestSettled(state.seed,Math.floor(dropoff.x/BLOCK),Math.floor(dropoff.z/BLOCK))
     dropoff.x=settled.x*BLOCK+7;dropoff.z=settled.z*BLOCK+19
   }
   const region=regionAt(Math.floor(dropoff.x/BLOCK),Math.floor(dropoff.z/BLOCK),state.seed)
   dropoff.label=(region===0 && (key&128) ? 'Apartamento ' + (1 + key%24) + ' · Bloco ' + String.fromCharCode(65 + key%3) : 'Casa ' + (10+key%200)) + ' · Rua '+STREETS[(key>>>8)%STREETS.length]+' · '+REGION_NAMES[region]
-  const distance=route(pickup,dropoff).slice(1).reduce((sum,point,index,points)=>sum+Math.hypot(point.x-(index?points[index-1].x:pickup.x),point.z-(index?points[index-1].z:pickup.z)),0)
+  const distance=route({...pickup,seed:state.seed},dropoff).slice(1).reduce((sum,point,index,points)=>sum+Math.hypot(point.x-(index?points[index-1].x:pickup.x),point.z-(index?points[index-1].z:pickup.z)),0)
   return {pickup, dropoff, fee: Math.round((12+distance*.045+(region===3||region===4?8:0))*100)/100, restaurant}
 }
 
@@ -175,7 +180,7 @@ export function action(state, verb) {
     case 'home':
       if(state.order)return 'Conclua sua entrega antes de ir dormir.'
       state.phase='home'
-      state.target={x:0,z:0,label:'Sua kitnet · Centro Novo'}
+      state.target={...snapToInteriorRoad(state.seed,0,0),label:'Sua kitnet · Centro Novo'}
       return 'Rota para a kitnet marcada no GPS.'
     case 'interact':
       if (!state.target) return 'Abra o celular para encontrar uma entrega.'
@@ -240,7 +245,7 @@ export function action(state, verb) {
       state.thirst=Math.min(100,state.thirst+50)
       return 'Água comprada por R$ 4,00.'
     case 'rest':
-      if (Math.hypot(state.x, state.z) > 8) return 'Volte à sua kitnet no ponto inicial para descansar.'
+      {const home=snapToInteriorRoad(state.seed,0,0);if (Math.hypot(state.x-home.x,state.z-home.z) > 8) return 'Volte à sua kitnet no ponto inicial para descansar.'}
       state.energy = 100
       state.thirst=Math.max(0,state.thirst-8)
       state.minutes += 480
@@ -291,6 +296,9 @@ export function restore(raw) {
     if(Math.abs(state.x-roadX)<Math.abs(state.z-roadZ))state.x=roadX
     else state.z=roadZ
   }
+  if(!ruralAt(state.seed,state.x,state.z)&&!onStreet(state.x,state.z,state.seed)){
+    const migrated=snapToInteriorRoad(state.seed,state.x,state.z);state.x=migrated.x;state.z=migrated.z;state.angle=migrated.heading
+  }
   if (['balance','distance','minutes','earned','expenses','completed','hunger','energy','reputation'].some(f => state[f]<0)
     || !Number.isInteger(state.completed) || state.hunger>100 || state.energy>100 || state.reputation>5 || !onStreet(state.x,state.z,state.seed)) invalid()
   for (const field of ['firstPerson','riding']) {
@@ -299,10 +307,10 @@ export function restore(raw) {
   }
   if (!['idle','home','pickup','dropoff'].includes(value.phase)) invalid()
   state.phase = value.phase
-  if(state.phase==='home')state.target={x:0,z:0,label:'Sua kitnet · Centro Novo'}
+  if(state.phase==='home')state.target={...snapToInteriorRoad(state.seed,0,0),label:'Sua kitnet · Centro Novo'}
   if (state.phase === 'pickup' || state.phase === 'dropoff') {
     const order = value.order
-    if (!order || !Number.isFinite(order.fee) || order.fee < 14.5 || order.fee > 500 || !RESTAURANTS.includes(order.restaurant)) invalid()
+    if (!order || !Number.isFinite(order.fee) || order.fee < 14.5 || order.fee > 500 || typeof order.restaurant!=='string' || order.restaurant.length>60) invalid()
     for (const point of [order.pickup,order.dropoff]) {
       if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.z) || !onStreet(point.x,point.z,state.seed) || typeof point.label !== 'string' || point.label.length > 100) invalid()
     }

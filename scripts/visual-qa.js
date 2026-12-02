@@ -29,8 +29,9 @@ try{
   if(!port)throw Error('Chrome não iniciou.');
   const pages=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json();
   socket=new WebSocket(pages.find(p=>p.type==='page').webSocketDebuggerUrl);await once(socket,'open');
-  socket.onmessage=event=>{const response=JSON.parse(event.data);pending.get(response.id)?.(response);pending.delete(response.id)};
+  socket.onmessage=event=>{const response=JSON.parse(event.data);if(response.method==='Runtime.exceptionThrown')console.error('browser',response.params.exceptionDetails.exception?.description||response.params.exceptionDetails.text);pending.get(response.id)?.(response);pending.delete(response.id)};
   const call=(method,params={})=>new Promise(resolve=>{const id=++seq;pending.set(id,resolve);socket.send(JSON.stringify({id,method,params}))});
+  await call('Runtime.enable');
   const evalJs=async expression=>(await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true})).result.result.value;
   const load=async state=>{
     await call('Page.navigate',{url});
@@ -44,15 +45,17 @@ try{
   await mkdir('artifacts',{recursive:true});
   await call('Page.navigate',{url});
   for(let i=0;i<100;i++){if(await evalJs("document.readyState==='complete'"))break;await delay(100)}
+  const moduleError=await evalJs("import('./main.js').then(()=>null).catch(error=>String(error.stack||error))");
+  if(moduleError)throw Error('Módulo principal falhou: '+moduleError);
   const menuBounds=await evalJs("(()=>{const menu=document.querySelector('#menu').getBoundingClientRect(),last=document.querySelector('#menu nav').getBoundingClientRect();return {viewport:innerHeight,menuBottom:menu.bottom,buttonsBottom:last.bottom,allVisible:last.bottom<=menu.bottom}})()");
   if(!menuBounds.allVisible)throw Error('Botões do menu cortados: '+JSON.stringify(menuBounds));
   const menuPicture=(await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false})).result.data;
   await writeFile('artifacts/menu.png',Buffer.from(menuPicture,'base64'));
   console.log('menu',menuBounds);
-  for(const [name,x,z,angle] of [['phone-home',0,0,0],['interior-map',3600,0,0],['bridge',1830,3.2,Math.PI/2],['mountain',720,780,0]]){
+  for(const [name,x,z,angle] of [['phone-home',0,0,0],['regional-map',0,0,0],['bridge',-1776,-1639,Math.PI/2],['mountain',-2400,-2400,0]]){
     const state=fresh('serra','Visual');Object.assign(state,{x,z,angle,riding:true,vehicle:'bicycle'});
     await load(state);
-    if(name==='interior-map'){await evalJs("document.querySelector('[data-phone-destination=route]').click()");await delay(250)}
+    if(name==='regional-map'){await evalJs("document.querySelector('[data-phone-destination=route]').click()");await delay(250)}
     const picture=(await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false})).result.data;
     await writeFile('artifacts/'+name+'.png',Buffer.from(picture,'base64'));
     console.log(name,await evalJs("document.querySelector('#detail')?.textContent"));

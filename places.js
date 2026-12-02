@@ -11,10 +11,20 @@ export const INTERIOR_POIS=[
   {dx:4,dz:2,label:'Posto BR-116',icon:'G'},
   {dx:-4,dz:2,label:'Praça do Coreto',icon:'□'}
 ];
+const CITY_POIS={
+  centro:[{dx:0,dz:0,label:'Prefeitura de Centro Novo',icon:'P'},{dx:3,dz:1,label:'Hospital Regional',icon:'+'},{dx:-3,dz:2,label:'Rodoviária Regional',icon:'R'}],
+  aurora:[{dx:0,dz:0,label:'Hospital Santa Aurora',icon:'+'},{dx:4,dz:4,label:'Terminal Aeroporto',icon:'A'},{dx:4,dz:0,label:'Corpo de Bombeiros',icon:'B'},{dx:0,dz:4,label:'Delegacia Central',icon:'D'}],
+  cima:[{dx:0,dz:0,label:'Observatório da Serra',icon:'O'},{dx:3,dz:1,label:'Hospital da Montanha',icon:'+'},{dx:-2,dz:3,label:'Delegacia da Serra',icon:'D'}]
+};
 export function interiorPoisAt(seed,chunkX,chunkZ){
   const hub=nearestHub(chunkX,chunkZ);
   if(regionAt(hub.x,hub.z,seed)!==3)return [];
   return INTERIOR_POIS.map(place=>({...place,chunkX:hub.x+place.dx,chunkZ:hub.z+place.dz,x:(hub.x+place.dx)*60+30,z:(hub.z+place.dz)*60+30}));
+}
+export function mapPois(seed){
+  const result=[];
+  for(const hub of [{id:'centro',x:0,z:0},{id:'aurora',x:40,z:-40},{id:'cima',x:-40,z:-40}])for(const place of CITY_POIS[hub.id])result.push({...place,chunkX:hub.x+place.dx,chunkZ:hub.z+place.dz,x:(hub.x+place.dx)*60+30,z:(hub.z+place.dz)*60+30});
+  return result.concat(interiorPoisAt(seed,-40,40));
 }
 export function placeAt(seed,chunkX,chunkZ){
   if(regionAt(chunkX,chunkZ,seed)===3){
@@ -22,9 +32,14 @@ export function placeAt(seed,chunkX,chunkZ){
     if(landmark)return landmark.label;
   }
   if(regionAt(chunkX,chunkZ,seed)===0){
-    const landmark={'0,0':'Hospital Santa Aurora','4,4':'Terminal Aeroporto','4,0':'Corpo de Bombeiros','0,4':'Delegacia Central'}[`${chunkX},${chunkZ}`];
+    const hub=nearestHub(chunkX,chunkZ),landmark=CITY_POIS.aurora.find(place=>place.dx===chunkX-hub.x&&place.dz===chunkZ-hub.z)?.label;
     if(landmark)return landmark;
   }
+  if(regionAt(chunkX,chunkZ,seed)===5){
+    const hub=nearestHub(chunkX,chunkZ),landmark=CITY_POIS.centro.find(place=>place.dx===chunkX-hub.x&&place.dz===chunkZ-hub.z)?.label;
+    if(landmark)return landmark;
+  }
+  if(regionAt(chunkX,chunkZ,seed)===4){const hub=nearestHub(chunkX,chunkZ),landmark=CITY_POIS.cima.find(place=>place.dx===chunkX-hub.x&&place.dz===chunkZ-hub.z)?.label;if(landmark)return landmark}
   let value=2166136261;
   for(const char of `${seed}:${chunkX}:${chunkZ}`)value=Math.imul(value^char.charCodeAt(0),16777619);
   const region=regionAt(chunkX,chunkZ,seed);

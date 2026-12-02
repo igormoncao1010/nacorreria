@@ -8,7 +8,7 @@ import { DatabaseSync } from 'node:sqlite';
 const root = dirname(fileURLToPath(import.meta.url));
 import { fresh, action } from './sim.js';
 import { attachSockets } from './socket-server.js';
-const assets = new Set(['index.html','style.css','main.js','sim.js','renderer.js','traffic.js','regions.js','rural.js','places.js','network.js','sw.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png']);
+const assets = new Set(['index.html','style.css','main.js','sim.js','renderer.js','traffic.js','regions.js','rural.js','places.js','interior.js','regional.js','network.js','sw.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png']);
 const mime = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.webmanifest':'application/manifest+json', '.svg':'image/svg+xml', '.png':'image/png', '.json':'application/json' };
 const fail = (status, message) => Object.assign(new Error(message), {status});
 const secretHash = token => createHash('sha256').update(token).digest('hex');

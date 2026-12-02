@@ -15,18 +15,19 @@ test('radar multa veículo motorizado e isenta bicicleta',()=>{
 });
 
 test('veículos e pedestres compartilham posições com a simulação',()=>{
-  const state=fresh();state.x=3;state.z=0;
-  const vehicle=trafficAt(state.seed,state.x,state.z,0).cars.find(car=>Math.abs(car.x-state.x)<1);
+  const state=fresh();
+  const vehicle=trafficAt(state.seed,state.x,state.z,0).cars[0];
   assert.ok(vehicle);
-  state.z=vehicle.z;
+  state.x=vehicle.x;state.z=vehicle.z;
   tick(state,{},.03);
   assert.ok(state.collisionCooldown>0);
 });
 
-test('carros esperam o vermelho e avançam quando abre o sinal',()=>{
-  const at=time=>trafficAt('primavera',3,0,time).cars.find(car=>car.id==='v:0:-1');
-  assert.equal(signalAt(0,0,18).verticalGreen,false);
-  assert.equal(at(18).z,-5);
-  assert.equal(at(22).z,-5);
-  assert.ok(at(26).z>0);
+test('carros percorrem as ruas curvas das cidades',()=>{
+  const state=fresh('primavera'),first=trafficAt(state.seed,state.x,state.z,0).cars[0];
+  assert.ok(first)
+  const later=trafficAt(state.seed,state.x,state.z,8).cars.find(car=>car.id===first.id)
+  assert.ok(later)
+  assert.ok(Math.hypot(later.x-first.x,later.z-first.z)>5)
+  assert.ok(Number.isFinite(later.angle))
 });

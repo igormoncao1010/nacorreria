@@ -1,5 +1,6 @@
 const BLOCK = 60;
 import {regionAt,isWilderness} from './regions.js';
+import {interiorRoadNetwork} from './interior.js';
 function hash(x, z, seed) {
   let n = 2166136261;
   for (const c of `${seed}:${x}:${z}`) n = Math.imul(n ^ c.charCodeAt(0), 16777619);
@@ -50,6 +51,25 @@ export function streetPosition(seed,lane,initial,speed,seconds,axis){
 export function trafficAt(seed, x, z, seconds) {
   const cars = [];
   const pedestrians = [];
+  const currentRegion=regionAt(Math.floor(x/BLOCK),Math.floor(z/BLOCK),seed);
+  if(!isWilderness(currentRegion)){
+    const network=interiorRoadNetwork(seed,Math.floor(x/BLOCK),Math.floor(z/BLOCK));
+    if(network){
+      for(let roadIndex=0;roadIndex<network.roads.length;roadIndex++){
+        const road=network.roads[roadIndex],lengths=[],total=road.points.slice(1).reduce((sum,point,index)=>{const length=Math.hypot(point.x-road.points[index].x,point.z-road.points[index].z);lengths.push(length);return sum+length},0);
+        const locate=distance=>{let left=((distance%total)+total)%total;for(let i=0;i<lengths.length;i++){if(left<=lengths[i]){const a=road.points[i],b=road.points[i+1],t=left/lengths[i];return {x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,angle:Math.atan2(b.x-a.x,b.z-a.z)}}left-=lengths[i]}return {...road.points[0],angle:0}};
+        const speed=road.kind==='highway'?9:road.kind==='avenue'?6.5:4.5,offset=hash(roadIndex,11,seed)*total;
+        const position=locate(seconds*speed+offset);
+        if(Math.hypot(position.x-x,position.z-z)<210){const id=`city:${network.hub.id}:${roadIndex}`;cars.push({id,kind:trafficKind(id,seed),...position,speed,axis:'curve'})}
+        if(road.kind!=='highway'){
+          const walker=locate(seconds*(roadIndex%2?.9:-.75)+offset*.63),side=road.width+1.4;
+          walker.x+=Math.cos(walker.angle)*side;walker.z-=Math.sin(walker.angle)*side;
+          if(Math.hypot(walker.x-x,walker.z-z)<175)pedestrians.push({x:walker.x,z:walker.z,variant:roadIndex%5});
+        }
+      }
+      return {cars,pedestrians};
+    }
+  }
   for (let i = Math.floor(x / BLOCK) - 2; i <= Math.floor(x / BLOCK) + 2; i++) {
     const offset = hash(i, 7, seed) * 160;
     for (let j = -4; j <= 4; j++) {

@@ -1,4 +1,5 @@
 import {regionAt,isWilderness,nearestHub,HUB_RADIUS} from './regions.js';
+import {regionalHighwayDistance} from './regional.js';
 
 const BLOCK=60;
 const local=value=>((value%BLOCK)+BLOCK)%BLOCK;
@@ -38,10 +39,14 @@ export function ruralRoadHeight(seed,x,z){
   return raised+Math.max(0,2.8-raised)*bridge;
 }
 
+export function regionalRoadHeight(seed,x,z){
+  const ground=ruralHeight(seed,x,z),raised=ground+1.1*fade(x,z),bridge=1-smooth(20,58,riverDistance(x,z));
+  return raised+Math.max(0,4.8-raised)*bridge;
+}
+
 export function surfaceHeight(seed,x,z){
-  if(ruralAt(seed,x,z))return ruralRoadDistance(x,z)<=7.5?ruralRoadHeight(seed,x,z):ruralHeight(seed,x,z);
-  const distance=Math.min(Math.abs(x-Math.round(x/BLOCK)*BLOCK),Math.abs(z-Math.round(z/BLOCK)*BLOCK));
-  return .26*smooth(6.3,8.2,distance);
+  if(ruralAt(seed,x,z)){if(regionalHighwayDistance(x,z)<=1.5)return regionalRoadHeight(seed,x,z);return ruralRoadDistance(x,z)<=7.5?ruralRoadHeight(seed,x,z):ruralHeight(seed,x,z)}
+  return .025;
 }
 
 export function ruralRoadCurve(value){return curve(value)}

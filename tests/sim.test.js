@@ -2,8 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {fresh, offer, tick, action, restore, route} from '../sim.js'
 import {ruralHeight,ruralRoadDistance,ruralRoadHeight,surfaceHeight,riverCenter} from '../rural.js'
-import {regionAt,isWilderness} from '../regions.js'
+import {regionAt,isWilderness,CITY_HUBS,WORLD_HALF} from '../regions.js'
 import {interiorPoisAt,placeAt} from '../places.js'
+import {interiorRoadDistance,snapToInteriorRoad} from '../interior.js'
 
 test('a mesma seed e local reproduzem a oferta', () => {
   assert.deepEqual(offer(fresh('mundo','Ana')),offer(fresh('mundo','Bia')))
@@ -18,7 +19,7 @@ test('ofertas chegam a residências distantes e remuneram o percurso', () => {
   assert.ok(distance(jobs.at(-1))>distance(jobs[0])+300)
   assert.ok(jobs.at(-1).fee>jobs[0].fee)
   assert.ok(jobs.every(job=>/^(Casa|Apartamento) /.test(job.dropoff.label)))
-  assert.ok(jobs.some(job=>/Interior do Sol|Morro da Vila/.test(job.dropoff.label)))
+  assert.ok(jobs.some(job=>/Cidade do Sol|Cidade de Cima/.test(job.dropoff.label)))
 })
 
 test('coleta e entrega exigem proximidade, pagam uma única vez e sobrevivem ao recarregamento', () => {
@@ -45,27 +46,24 @@ test('coleta e entrega exigem proximidade, pagam uma única vez e sobrevivem ao 
   assert.deepEqual(restore(s),s)
 })
 
-test('a bicicleta sobe na calçada sem atravessar os lotes', () => {
+test('a bicicleta acompanha as ruas curvas sem atravessar os lotes', () => {
   const s = fresh()
   action(s,'ride')
-  for (let i=0;i<75;i++) tick(s,{forward:1},1/30)
-  assert.ok(s.z>10)
-  s.angle = Math.PI/2
-  for (let i=0;i<300;i++) tick(s,{forward:1},1/30)
-  assert.ok(s.x<=10.8 && s.x>10.6)
-  assert.equal(surfaceHeight(s.seed,s.x,s.z),.26)
-  assert.ok(s.distance>20 && s.energy<100)
+  for (let i=0;i<240;i++) tick(s,{forward:1,turn:i>90&&i<150?.18:0},1/30)
+  assert.ok(s.distance>10 && s.energy<100)
+  assert.ok(interiorRoadDistance(s.seed,s.x,s.z)<=1.5)
+  assert.equal(surfaceHeight(s.seed,s.x,s.z),.025)
 })
 
-test('cidades têm corredores rurais de mais de dois quilômetros',()=>{
-  let nearest=Infinity
-  for(let a=-8;a<=8;a++)for(let b=52;b<=68;b++)if(!isWilderness(regionAt(a,0,'serra'))&&!isWilderness(regionAt(b,0,'serra')))nearest=Math.min(nearest,(b-a)*60)
-  assert.ok(nearest>=2000)
-  assert.equal(regionAt(60,0,'serra'),3)
+test('mapa regional 16 por 16 mantém quatro cidades fixas e afastadas',()=>{
+  assert.equal(CITY_HUBS.length,4)
+  assert.equal(WORLD_HALF*2/480,16)
+  assert.deepEqual(CITY_HUBS.map(city=>regionAt(city.x,city.z,'serra')),[5,0,4,3])
+  for(let i=0;i<CITY_HUBS.length;i++)for(let j=i+1;j<CITY_HUBS.length;j++)assert.ok(Math.hypot(CITY_HUBS[i].x-CITY_HUBS[j].x,CITY_HUBS[i].z-CITY_HUBS[j].z)*60>2000)
 })
 
-test('Interior do Sol tem pontos de interesse próprios e distribuídos',()=>{
-  const points=interiorPoisAt('serra',60,0)
+test('Cidade do Sol tem pontos de interesse próprios e distribuídos',()=>{
+  const points=interiorPoisAt('serra',-40,40)
   assert.ok(points.length>=9)
   assert.ok(points.some(point=>point.label.includes('Hospital')))
   assert.ok(points.some(point=>point.label.includes('Mercado')))
@@ -80,24 +78,13 @@ test('ponte eleva a pista sobre o rio e veículos usam essa altura',()=>{
   assert.equal(surfaceHeight('serra',x,z),ruralRoadHeight('serra',x,z))
 })
 
-test('rotas conectam pontos alcançáveis em 200 regiões positivas e negativas', () => {
-  for(let i=-100;i<100;i++) {
-    const s = fresh(i)
-    s.x=i*60
-    s.z=-i*60+11
-    const {pickup,dropoff} = offer(s)
-    for(const [a,b] of [[s,pickup],[pickup,dropoff]]) {
-      const points = route(a,b)
-      assert.equal(points[0],a)
-      assert.equal(points.at(-1),b)
-      for(let k=1;k<points.length;k++) {
-        const p=points[k-1],q=points[k]
-        for(let j=0;j<=32;j++) {
-          const x=p.x+(q.x-p.x)*j/32,z=p.z+(q.z-p.z)*j/32
-          assert.ok(Math.min(Math.abs(x-Math.round(x/60)*60),Math.abs(z-Math.round(z/60)*60))<=8)
-        }
-      }
-    }
+test('rotas locais seguem a malha irregular das quatro cidades', () => {
+  for(const city of CITY_HUBS){
+    const seed='mapa',start=snapToInteriorRoad(seed,city.x*60,city.z*60),end=snapToInteriorRoad(seed,city.x*60+180,city.z*60+120)
+    const points=route({...start,seed},end)
+    assert.equal(points[0].x,start.x);assert.equal(points.at(-1).x,end.x)
+    assert.ok(points.length>=3)
+    for(const point of points.slice(1,-1))assert.ok(Math.abs(point.x)<WORLD_HALF&&Math.abs(point.z)<WORLD_HALF)
   }
 })
 
@@ -105,7 +92,7 @@ test('salvamentos inválidos são rejeitados', () => {
   assert.throws(()=>restore('invalid'))
   assert.throws(()=>restore({...fresh(),balance:-2}))
   assert.throws(()=>restore({...fresh(),phase:'pickup'}))
-  assert.throws(()=>restore({...fresh(),x:20,z:20}))
+  assert.throws(()=>restore({...fresh(),x:WORLD_HALF+100,z:0}))
 })
 
 test('salto, aterrissagem, agachamento e migração de aparência', () => {

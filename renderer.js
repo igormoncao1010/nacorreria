@@ -58,7 +58,9 @@ const shops=['#b3513b','#17837f','#dc9641','#728f66','#c5774e'];
 import {trafficAt, signalAt, radarAt} from './traffic.js';
 import {regionAt,REGION_NAMES,isWilderness} from './regions.js';
 import {placeAt} from './places.js';
-import {ruralHeight,ruralRoadHeight,ruralRoadCurve,ruralRoadDistance,riverCenter,riverDistance,surfaceHeight} from './rural.js';
+import {ruralHeight,ruralRoadHeight,regionalRoadHeight,ruralRoadCurve,ruralRoadDistance,riverCenter,riverDistance,surfaceHeight} from './rural.js';
+import {interiorRoadDistance,interiorSegmentsAt} from './interior.js';
+import {regionalSegmentsAt} from './regional.js';
 function ruralDistrict(i,j,seed,worldSeed){
   const m=mesh(),ox=i*60,oz=j*60;
   const h=(x,z)=>ruralHeight(worldSeed,ox+x,oz+z);
@@ -89,6 +91,23 @@ function ruralDistrict(i,j,seed,worldSeed){
     m.quad([a+7,road(a+7,p),p],[a+10,h(a+10,p),p],[b+10,h(b+10,p+3),p+3],[b+7,road(b+7,p+3),p+3],'#836a49');
     m.quad([p,h(p,c-10),c-10],[p,road(p,c-7),c-7],[p+3,road(p+3,d-7),d-7],[p+3,h(p+3,d-10),d-10],'#856a49');
     m.quad([p,road(p,c+7),c+7],[p,h(p,c+10),c+10],[p+3,h(p+3,d+10),d+10],[p+3,road(p+3,d+7),d+7],'#856a49');
+  }
+  for(const segment of regionalSegmentsAt(i,j)){
+    const dx=segment.bx-segment.ax,dz=segment.bz-segment.az,length=Math.hypot(dx,dz)||1,nx=-dz/length*segment.width,nz=dx/length*segment.width;
+    const ax=segment.ax-ox,az=segment.az-oz,bx=segment.bx-ox,bz=segment.bz-oz;
+    const ay=regionalRoadHeight(worldSeed,segment.ax,segment.az)+.08,by=regionalRoadHeight(worldSeed,segment.bx,segment.bz)+.08;
+    m.quad([ax+nx,ay,az+nz],[bx+nx,by,bz+nz],[bx-nx,by,bz-nz],[ax-nx,ay,az-nz],'#454b49');
+    m.beam([ax,ay+.03,az],[bx,by+.03,bz],.07,'#e7c766');
+    if(riverDistance((segment.ax+segment.bx)/2,(segment.az+segment.bz)/2)<35){
+      for(const side of [-1,1])m.beam([ax+nx*side,ay+.55,az+nz*side],[bx+nx*side,by+.55,bz+nz*side],.12,'#d4d7cb');
+      const mx=(ax+bx)/2,mz=(az+bz)/2,my=(ay+by)/2;
+      for(const side of [-1,1]){
+        const tx=mx+nx*side*1.12,tz=mz+nz*side*1.12;
+        m.beam([tx,-1,tz],[tx,my+13,tz],.3,'#d7d8cf');
+        m.beam([tx,my+12,tz],[mx+nx*side,my+.8,mz+nz*side],.08,'#e2e3db');
+      }
+      m.beam([mx+nx*1.12,my+10,mz+nz*1.12],[mx-nx*1.12,my+10,mz-nz*1.12],.25,'#d7d8cf');
+    }
   }
   const crossing=riverCenter(ox+30,oz)-ox;
   if(crossing>15&&crossing<45)for(const side of [-1,1]){
@@ -159,40 +178,39 @@ function district(i,j,seed,worldSeed) {
   const region=regionAt(i,j,worldSeed);
   if(isWilderness(region))return ruralDistrict(i,j,seed,worldSeed);
   const ground=['#cfb99b','#aaa995','#91a88d','#c5af84','#ac9c88','#d3c8aa'][region];
-  box(30,-.22,30,60,.2,60,region===3||region===4?'#9c8260':'#69747a');
-  box(30,-.02,30,44,.28,44,ground);
-  for(const [a,b,lowFirst] of [[6.3,8.2,true],[51.8,53.7,false]]){
-    const ya=lowFirst?.01:.265,yb=lowFirst?.265:.01;
-    quad([a,ya,8],[b,yb,8],[b,yb,52],[a,ya,52],ground);
-    quad([8,ya,a],[8,yb,b],[52,yb,b],[52,ya,a],ground);
+  box(30,-.22,30,60,.2,60,region===3?ground:region===4?'#9c8260':'#69747a');
+  if(![0,3,4,5].includes(region)){
+    box(30,-.02,30,44,.28,44,ground);
+    for(const [a,b,lowFirst] of [[6.3,8.2,true],[51.8,53.7,false]]){
+      const ya=lowFirst?.01:.265,yb=lowFirst?.265:.01;
+      quad([a,ya,8],[b,yb,8],[b,yb,52],[a,ya,52],ground);
+      quad([8,ya,a],[8,yb,b],[52,yb,b],[52,ya,a],ground);
+    }
+    for(let k=0;k<4;k++){box(0,.007,11+k*12,.17,.009,5,'#e3bd64');box(11+k*12,.007,0,5,.009,.17,'#e3bd64')}
+    for(let k=0;k<6;k++){box(-5+k*2,.01,7,.95,.01,2.2,'#f5e4ca');box(7,.01,-5+k*2,2.2,.01,.95,'#f5e4ca')}
+  }else{
+    const ox=i*60,oz=j*60;
+    for(const segment of interiorSegmentsAt(worldSeed,i,j)){
+      const dx=segment.bx-segment.ax,dz=segment.bz-segment.az,length=Math.hypot(dx,dz)||1,nx=-dz/length*segment.width,nz=dx/length*segment.width;
+      const ax=segment.ax-ox,az=segment.az-oz,bx=segment.bx-ox,bz=segment.bz-oz;
+      const color=segment.kind==='highway'?'#444b49':segment.kind==='avenue'?'#53534d':'#665f54';
+      quad([ax+nx,.025,az+nz],[bx+nx,.025,bz+nz],[bx-nx,.025,bz-nz],[ax-nx,.025,az-nz],color);
+      if(segment.kind!=='street')beam([ax,.045,az],[bx,.045,bz],.065,'#e7c766');
+    }
   }
-  if(region===3||region===4){for(let k=0;k<18;k++){const p=12+rnd(k,29)*35;box(p,.012,2+rnd(k,30)*3,.7,.012,.5,k%2?'#b99d78':'#826b4f')}}
+  if(region===4){for(let k=0;k<18;k++){const p=12+rnd(k,29)*35;box(p,.012,2+rnd(k,30)*3,.7,.012,.5,k%2?'#b99d78':'#826b4f')}}
   if(region===2){for(let k=0;k<4;k++)oval(19+k*8,.24,21+k*6,4,.05,3,'#688d84',8)}
-  if(region===3){for(let k=0;k<5;k++)box(14+k*8,.28,43,1,.5,1,'#ad986b')}
-  for(let k=0;k<4;k++) {
-    box(0,.007,11+k*12,.17,.009,5,'#e3bd64');
-    box(11+k*12,.007,0,5,.009,.17,'#e3bd64');
-  }
-  for(let k=0;k<6;k++) {
-    box(-5+k*2,.01,7,.95,.01,2.2,'#f5e4ca');
-    box(7,.01,-5+k*2,2.2,.01,.95,'#f5e4ca');
-  }
   const landmark=placeAt(worldSeed,i,j).toUpperCase();
   if(['HOSPITAL','AEROPORTO','BOMBEIROS','DELEGACIA'].some(name=>landmark.includes(name))){
     civicCampus(m,landmark);
-    beam([9.5,.2,9.5],[9.5,5.1,9.5],.13,'#303b36');
-    box(9.5,4.8,9.5,.55,1.15,.38,'#222d29');
-    const radar=radarAt(i*60,j*60)-i*60;
-    beam([radar,.2,9.5],[radar,4,9.5],.12,'#626b67');
-    box(radar,2.5,9.5,.12,1,.85,'#f4f1df');
-    signText(m,'30',[radar,2.66,9.95],[1,0]);
     return m;
   }
   for(let iz=0;iz<2;iz++) for(let ix=0;ix<2;ix++) {
-    const id=ix+iz*2,irregular=region===3;
+    const id=ix+iz*2,irregular=true;
     const x=20+ix*20+(irregular?(rnd(id,31)-.5)*9:0),z=20+iz*20+(irregular?(rnd(id,32)-.5)*8:0);
     const facility=id===1?landmark:'';
     const w=(irregular?10:13)+rnd(id,1)*(irregular?9:5),l=(irregular?9:13)+rnd(id,2)*(irregular?10:5);
+    if(interiorRoadDistance(worldSeed,i*60+x,j*60+z)<Math.max(w,l)*.62+4)continue;
     if(landmark.includes('AEROPORTO')&&id>1)continue;
     if(region===3 && id>1 && rnd(id,33)>.42)continue;
     if(region===5 && id>1)continue;
@@ -279,6 +297,7 @@ function district(i,j,seed,worldSeed) {
     oval(x,4.1,z,1.12,1.65,1.12,'#578c66');
     oval(x+.35,4.8,z+.2,.85,1.05,.85,'#78a76c');
   }
+  if([0,3,4,5].includes(region)){signText(m,REGION_NAMES[region].toUpperCase(),[30,2.3,8.1],[1,0]);return m}
   // Utility cables follow the same anchors in neighbouring districts.
   beam([9,.25,9],[9,9.4,9],.22,'#937d69');
   box(9,8.9,9,3,.19,.25,'#685a50');
@@ -487,10 +506,10 @@ export function draw(canvas,state,time=0) {
       s.vehicles.set(key,s.upload(m));
       if(s.vehicles.size>120){const oldest=s.vehicles.keys().next().value;gl.deleteBuffer(s.vehicles.get(oldest).buf);s.vehicles.delete(oldest)}
     }
-    const direction=vehicle.axis==='x'?-Math.PI/2:0;
+    const direction=Number.isFinite(vehicle.angle)?vehicle.angle:vehicle.axis==='x'?-Math.PI/2:0;
     render(s.vehicles.get(key),vehicle.x-x,surfaceHeight(state.seed,vehicle.x,vehicle.z),vehicle.z-z,direction,slopeAt(vehicle.x,vehicle.z,direction));
   }
-  for(let i=cx-2;i<=cx+2;i++)for(let j=cz-2;j<=cz+2;j++)if(!isWilderness(regionAt(i,j,state.seed)))render(s.lights[Number(signalAt(i*60,j*60,seconds).verticalGreen)],i*60+9.5-x,0,j*60+9.73-z);
+  for(let i=cx-2;i<=cx+2;i++)for(let j=cz-2;j<=cz+2;j++)if(!isWilderness(regionAt(i,j,state.seed))&&![0,3,4,5].includes(regionAt(i,j,state.seed)))render(s.lights[Number(signalAt(i*60,j*60,seconds).verticalGreen)],i*60+9.5-x,0,j*60+9.73-z);
   function person(ride,frame,shirt,skin,civilian=false,variant=0) {
     const key=[ride,frame,shirt,skin,civilian,variant].join(',');
     if(!s.people.has(key)){const m=mesh();courier(m,ride,frame*TAU/12,shirt,skin,civilian,variant);s.people.set(key,s.upload(m));}
