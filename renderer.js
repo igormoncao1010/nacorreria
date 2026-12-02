@@ -58,9 +58,10 @@ const shops=['#b3513b','#17837f','#dc9641','#728f66','#c5774e'];
 import {trafficAt, signalAt, radarAt} from './traffic.js';
 import {regionAt,REGION_NAMES,isWilderness} from './regions.js';
 import {placeAt} from './places.js';
-import {ruralHeight,ruralRoadHeight,regionalRoadHeight,ruralRoadCurve,ruralRoadDistance,riverCenter,riverDistance,surfaceHeight} from './rural.js';
+import {ruralHeight,ruralRoadHeight,regionalRoadHeight,ruralRoadCurve,ruralRoadDistance,riverCenter,riverZCenter,riverDistance,cityTerrainHeight,surfaceHeight} from './rural.js';
 import {interiorRoadDistance,interiorSegmentsAt} from './interior.js';
 import {regionalSegmentsAt} from './regional.js';
+function elevateCityMesh(m,i,j,worldSeed){for(let at=0;at<m.data.length;at+=6)m.data[at+1]+=cityTerrainHeight(worldSeed,i*60+m.data[at],j*60+m.data[at+2]);return m}
 function ruralDistrict(i,j,seed,worldSeed){
   const m=mesh(),ox=i*60,oz=j*60;
   const h=(x,z)=>ruralHeight(worldSeed,ox+x,oz+z);
@@ -79,6 +80,12 @@ function ruralDistrict(i,j,seed,worldSeed){
     if(Math.min(a,b)>73||Math.max(a,b)<-13)continue;
     m.quad([a-11,-1.15,z],[a+11,-1.15,z],[b+11,-1.15,z+5],[b-11,-1.15,z+5],'#468e9b');
     m.quad([a-9,-1.12,z],[a+9,-1.12,z],[b+9,-1.12,z+5],[b-9,-1.12,z+5],'#5aaab4');
+  }
+  for(let x=0;x<60;x+=5){
+    const a=riverZCenter(ox+x,oz+30)-oz,b=riverZCenter(ox+x+5,oz+30)-oz;
+    if(Math.min(a,b)>73||Math.max(a,b)<-13)continue;
+    m.quad([x,-1.16,a-11],[x+5,-1.16,b-11],[x+5,-1.16,b+11],[x,-1.16,a+11],'#468e9b');
+    m.quad([x,-1.13,a-9],[x+5,-1.13,b-9],[x+5,-1.13,b+9],[x,-1.13,a+9],'#5aaab4');
   }
   for(let p=0;p<60;p+=3){
     const a=ruralRoadCurve(oz+p),b=ruralRoadCurve(oz+p+3);
@@ -203,7 +210,7 @@ function district(i,j,seed,worldSeed) {
   const landmark=placeAt(worldSeed,i,j).toUpperCase();
   if(['HOSPITAL','AEROPORTO','BOMBEIROS','DELEGACIA'].some(name=>landmark.includes(name))){
     civicCampus(m,landmark);
-    return m;
+    return elevateCityMesh(m,i,j,worldSeed);
   }
   for(let iz=0;iz<2;iz++) for(let ix=0;ix<2;ix++) {
     const id=ix+iz*2,irregular=true;
@@ -297,7 +304,7 @@ function district(i,j,seed,worldSeed) {
     oval(x,4.1,z,1.12,1.65,1.12,'#578c66');
     oval(x+.35,4.8,z+.2,.85,1.05,.85,'#78a76c');
   }
-  if([0,3,4,5].includes(region)){signText(m,REGION_NAMES[region].toUpperCase(),[30,2.3,8.1],[1,0]);return m}
+  if([0,3,4,5].includes(region)){signText(m,REGION_NAMES[region].toUpperCase(),[30,2.3,8.1],[1,0]);return elevateCityMesh(m,i,j,worldSeed)}
   // Utility cables follow the same anchors in neighbouring districts.
   beam([9,.25,9],[9,9.4,9],.22,'#937d69');
   box(9,8.9,9,3,.19,.25,'#685a50');
@@ -314,7 +321,7 @@ function district(i,j,seed,worldSeed) {
   box(radarAt(i*60,j*60)-i*60,2.5,9.5,.12,1,.85,'#f4f1df');
   signText(m,'30',[radarAt(i*60,j*60)-i*60,2.66,9.95],[1,0]);
   signText(m,REGION_NAMES[region].toUpperCase(),[30,2.3,8.1],[1,0]);
-  return m;
+  return elevateCityMesh(m,i,j,worldSeed);
 }
 function bicycle(m,steer=0) {
   const {beam,oval,box}=m;

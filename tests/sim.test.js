@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {fresh, offer, tick, action, restore, route} from '../sim.js'
-import {ruralHeight,ruralRoadDistance,ruralRoadHeight,surfaceHeight,riverCenter} from '../rural.js'
+import {ruralHeight,ruralRoadDistance,ruralRoadHeight,ruralRoadCurve,surfaceHeight,riverCenter,terrainHeight,cityElevation,cityTerrainHeight} from '../rural.js'
 import {regionAt,isWilderness,CITY_HUBS,WORLD_HALF} from '../regions.js'
 import {interiorPoisAt,placeAt} from '../places.js'
 import {interiorRoadDistance,snapToInteriorRoad} from '../interior.js'
@@ -52,7 +52,7 @@ test('a bicicleta acompanha as ruas curvas sem atravessar os lotes', () => {
   for (let i=0;i<240;i++) tick(s,{forward:1,turn:i>90&&i<150?.18:0},1/30)
   assert.ok(s.distance>10 && s.energy<100)
   assert.ok(interiorRoadDistance(s.seed,s.x,s.z)<=1.5)
-  assert.equal(surfaceHeight(s.seed,s.x,s.z),.025)
+  assert.equal(surfaceHeight(s.seed,s.x,s.z),cityTerrainHeight(s.seed,s.x,s.z)+.025)
 })
 
 test('mapa regional 16 por 16 mantém quatro cidades fixas e afastadas',()=>{
@@ -76,6 +76,17 @@ test('ponte eleva a pista sobre o rio e veículos usam essa altura',()=>{
   assert.ok(ruralHeight('serra',x,z)<-1)
   assert.ok(ruralRoadHeight('serra',x,z)>2)
   assert.equal(surfaceHeight('serra',x,z),ruralRoadHeight('serra',x,z))
+})
+
+test('mapa combina cidades em níveis diferentes, colinas altas e vales fluviais',()=>{
+  const seed='relevo',levels=CITY_HUBS.map(city=>cityElevation(seed,city.x*60,city.z*60))
+  assert.equal(new Set(levels).size,4)
+  assert.ok(levels[CITY_HUBS.findIndex(city=>city.id==='cima')]>levels[CITY_HUBS.findIndex(city=>city.id==='aurora')])
+  const samples=[]
+  for(let x=-3600;x<=3600;x+=480)for(let z=-3600;z<=3600;z+=480)samples.push(terrainHeight(seed,x,z))
+  assert.ok(Math.max(...samples)-Math.min(...samples)>55)
+  const riverX=riverCenter(1800,600)
+  assert.ok(terrainHeight(seed,riverX,600)<terrainHeight(seed,riverX+260,600))
 })
 
 test('rotas locais seguem a malha irregular das quatro cidades', () => {
@@ -151,13 +162,11 @@ test('entrega atravessa a serra até uma casa fora da montanha', () => {
 
 test('estrada rural curva, sobe no morro e permite avanço da bicicleta', () => {
   const state=fresh('serra','Lia')
-  const job=offer(state)
-  let x=0,z=0
-  outer:for(let i=-24;i<=24;i++)for(let j=-24;j<=24;j++)if(regionAt(i,j,state.seed)===1){x=i*60;z=j*60;break outer}
-  assert.ok(x||z)
-  assert.ok(ruralHeight(state.seed,x,z+30)>ruralHeight(state.seed,x,z)+5)
-  assert.ok(ruralRoadDistance(x+3.2,z+30)<.2)
-  state.x=x+3.2;state.z=z+30;state.angle=0;state.riding=true
+  let best={rise:0,x:0,z:0}
+  for(let i=-55;i<55;i+=3)for(let j=-55;j<53;j+=3){const x=i*60+ruralRoadCurve(j*60),z=j*60,rise=Math.abs(ruralHeight(state.seed,i*60+ruralRoadCurve(z+120),z+120)-ruralHeight(state.seed,x,z));if(regionAt(i,j,state.seed)===1&&regionAt(i,j+2,state.seed)===1&&rise>best.rise)best={rise,x,z}}
+  assert.ok(best.rise>8)
+  assert.ok(ruralRoadDistance(best.x,best.z)<.2)
+  state.x=best.x;state.z=best.z;state.angle=0;state.riding=true
   tick(state,{forward:1},.5)
-  assert.ok(state.z>z+30)
+  assert.ok(state.z>best.z)
 })

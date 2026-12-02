@@ -5,6 +5,7 @@ import {interiorPoisAt,mapPois} from './places.js';
 import {regionAt,nearestHub,CITY_HUBS,WORLD_HALF,MAP_GRID_SIZE} from './regions.js';
 import {interiorRoadNetwork,snapToInteriorRoad} from './interior.js';
 import {REGIONAL_HIGHWAYS} from './regional.js';
+import {terrainHeight,riverCenter,riverZCenter} from './rural.js';
 const $=s=>document.querySelector(s), panel=$('#panel'), body=$('#body');
 const localAccess=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 let authenticated=localAccess,accountName='';
@@ -338,6 +339,15 @@ function map(canvas,scale,regional=false){
   const X=x=>w/2+(x-centerX)*scale,Y=z=>h/2-(z-centerZ)*scale;
   c.fillStyle=regional?'#75966a':interior?'#c7a866':'#82916f';c.fillRect(0,0,w,h);
   if(regional){
+    const terrainStep=WORLD_HALF*2/32;
+    for(let ix=0;ix<32;ix++)for(let iz=0;iz<32;iz++){
+      const x=-WORLD_HALF+(ix+.5)*terrainStep,z=-WORLD_HALF+(iz+.5)*terrainStep,height=terrainHeight(state.seed,x,z);
+      c.fillStyle=height>50?'#8a745d':height>30?'#78805d':height>12?'#6f9464':height>1?'#78a372':'#63958a';
+      c.fillRect(X(x-terrainStep/2),Y(z+terrainStep/2),terrainStep*scale+1,terrainStep*scale+1);
+    }
+    c.strokeStyle='#4e9fae';c.lineWidth=3;
+    for(const line of [-1,0,1]){c.beginPath();for(let z=-WORLD_HALF;z<=WORLD_HALF;z+=80){const x=riverCenter(1830+line*3600,z);z===-WORLD_HALF?c.moveTo(X(x),Y(z)):c.lineTo(X(x),Y(z))}c.stroke()}
+    for(const line of [-1,0,1]){c.beginPath();for(let x=-WORLD_HALF;x<=WORLD_HALF;x+=80){const z=riverZCenter(x,1260+line*3000);x===-WORLD_HALF?c.moveTo(X(x),Y(z)):c.lineTo(X(x),Y(z))}c.stroke()}
     c.strokeStyle='#9db08b';c.lineWidth=.6;
     const cell=WORLD_HALF*2/MAP_GRID_SIZE;
     for(let n=0;n<=MAP_GRID_SIZE;n++){const at=-WORLD_HALF+n*cell;c.beginPath();c.moveTo(X(at),Y(-WORLD_HALF));c.lineTo(X(at),Y(WORLD_HALF));c.stroke();c.beginPath();c.moveTo(X(-WORLD_HALF),Y(at));c.lineTo(X(WORLD_HALF),Y(at));c.stroke()}
