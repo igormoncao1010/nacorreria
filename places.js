@@ -12,8 +12,8 @@ export const INTERIOR_POIS=[
   {dx:-4,dz:2,label:'Praça do Coreto',icon:'□'}
 ];
 const CITY_POIS={
-  centro:[{dx:0,dz:0,label:'Prefeitura de Centro Novo',icon:'P'},{dx:3,dz:1,label:'Hospital Regional',icon:'+'},{dx:-3,dz:2,label:'Rodoviária Regional',icon:'R'}],
-  aurora:[{dx:0,dz:0,label:'Hospital Santa Aurora',icon:'+'},{dx:4,dz:4,label:'Terminal Aeroporto',icon:'A'},{dx:4,dz:0,label:'Corpo de Bombeiros',icon:'B'},{dx:0,dz:4,label:'Delegacia Central',icon:'D'}],
+  centro:[{dx:0,dz:0,label:'Prefeitura de Centro Novo',icon:'P'},{dx:3,dz:1,label:'Hospital Regional',icon:'+'},{dx:-3,dz:2,label:'Rodoviária Regional',icon:'R'},{dx:1,dz:-3,label:'Escola Central',icon:'E'},{dx:-1,dz:-3,label:'Banco Central',icon:'$'},{dx:3,dz:-3,label:'Mercado Central',icon:'M'},{dx:3,dz:4,label:'Estádio Regional',icon:'S'}],
+  aurora:[{dx:0,dz:0,label:'Hospital Santa Aurora',icon:'+'},{dx:4,dz:4,label:'Terminal Aeroporto',icon:'A'},{dx:4,dz:0,label:'Corpo de Bombeiros',icon:'B'},{dx:0,dz:4,label:'Delegacia Central',icon:'D'},{dx:-4,dz:-1,label:'Estádio Aurora',icon:'S'}],
   cima:[{dx:0,dz:0,label:'Observatório da Serra',icon:'O'},{dx:3,dz:1,label:'Hospital da Montanha',icon:'+'},{dx:-2,dz:3,label:'Delegacia da Serra',icon:'D'}]
 };
 export function interiorPoisAt(seed,chunkX,chunkZ){

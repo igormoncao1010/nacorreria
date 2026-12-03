@@ -2,6 +2,11 @@
 const scenes = new WeakMap();
 const TAU = Math.PI * 2;
 const palette = new Map();
+let externalCityModels=null;
+const externalCityModelsReady=Promise.all([
+  fetch('./assets/city-models.json').then(response=>response.ok?response.json():null),
+  fetch('./assets/city-models.bin').then(response=>response.ok?response.arrayBuffer():null)
+]).then(([manifest,buffer])=>manifest&&buffer?externalCityModels={manifest,vertices:new Float32Array(buffer)}:null).catch(()=>null);
 function rgb(hex) {
   if (!palette.has(hex)) palette.set(hex, [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255));
   return palette.get(hex);
@@ -56,6 +61,27 @@ function mesh() {
   }
   return {data,triangle,blade,quad,box,beam,oval};
 }
+function appendCityAsset(m,models,name,x,y,z,maxWidth,maxDepth,rotation=0){
+  const model=models?.manifest.models[name];if(!model)return false;
+  const scale=Math.min(1.3,maxWidth/model.width,maxDepth/model.depth),cos=Math.cos(rotation),sin=Math.sin(rotation),source=models.vertices,end=model.offset+model.count;
+  for(let at=model.offset;at<end;at+=6){const lx=source[at]*scale,lz=source[at+2]*scale;m.data.push(x+lx*cos-lz*sin,y+source[at+1]*scale,z+lx*sin+lz*cos,source[at+3],source[at+4],source[at+5])}
+  return true;
+}
+function cityBuildingAsset(region,facility,rnd,id){
+  const name=facility.toUpperCase();
+  if(name.includes('HOSPITAL'))return 'hospital_a';
+  if(name.includes('ESCOLA'))return 'school_a';
+  if(name.includes('ESTÁDIO')||name.includes('ESTADIO'))return 'nationalstadium';
+  if(name.includes('DELEGACIA')||name.includes('POLÍCIA')||name.includes('POLICIA'))return 'policestation';
+  if(name.includes('BANCO')||name.includes('PREFEITURA'))return 'bank';
+  if(name.includes('CORREIO')||name.includes('POSTO'))return name.includes('POSTO')?'gasstation_a':'postoffice';
+  if(name.includes('SHOPPING')||name.includes('MERCADO'))return name.includes('MERCADO')?'cheesemarket':'supermarket_a';
+  if(name.includes('PADARIA')||name.includes('CANTINA')||name.includes('CAFÉ')||name.includes('CAFE')||name.includes('RESTAURANTE')||name.includes('TAPIOCA'))return 'restaurant';
+  if(region===0&&rnd(id,3)>.38)return ['highlivingbuilding_a','highlivingbuilding_b','highlivingbuilding_c','highlivingbuilding_d'][Math.floor(rnd(id,42)*4)];
+  if(region===5&&rnd(id,13)>.64)return ['bank','postoffice','supermarket_a'][Math.floor(rnd(id,42)*3)];
+  if(region===3||region===4)return `house_${String(1+Math.floor(rnd(id,43)*10)).padStart(2,'0')}`;
+  return '';
+}
 const walls=['#e7c69a','#dba67f','#e9d7b4','#f5c993','#c68163','#b8cbc1','#c59378','#f0cfaa'];
 const shops=['#b3513b','#17837f','#dc9641','#728f66','#c5774e'];
 import {trafficAt, signalAt, radarAt} from './traffic.js';
@@ -65,7 +91,7 @@ import {ruralHeight,ruralRoadHeight,regionalRoadHeight,ruralRoadCurve,ruralRoadD
 import {interiorRoadDistance,interiorSegmentsAt,interiorJunctions} from './interior.js';
 import {regionalSegmentsAt} from './regional.js';
 function elevateCityMesh(m,i,j,worldSeed){for(let at=0;at<m.data.length;at+=6)m.data[at+1]+=cityTerrainHeight(worldSeed,i*60+m.data[at],j*60+m.data[at+2]);return m}
-function ruralDistrict(i,j,seed,worldSeed){
+function ruralDistrict(i,j,seed,worldSeed,cityModels){
   const m=mesh(),ox=i*60,oz=j*60;
   const zone=landscapeAt(i,j,worldSeed);
   const h=(x,z)=>ruralHeight(worldSeed,ox+x,oz+z);
@@ -131,7 +157,7 @@ function ruralDistrict(i,j,seed,worldSeed){
     }
   }
   if(zone==='industrial'){
-    if((i+j)%3===0){m.box(30,.3,30,43,12,38,'#9b8f7b');m.box(30,12.5,30,45,.5,40,'#655c50');for(const x of [18,25,35,42])m.box(x,5,10,4,8,.2,'#58777a')}
+    if((i+j)%3===0&&!appendCityAsset(m,cityModels,['factorybuilding_a','factorybuilding_b','factorybuilding_c'][Math.abs(i+j)%3],30,h(30,30)+.04,30,48,48,(i%2)*Math.PI/2)){m.box(30,.3,30,43,12,38,'#9b8f7b');m.box(30,12.5,30,45,.5,40,'#655c50');for(const x of [18,25,35,42])m.box(x,5,10,4,8,.2,'#58777a')}
     if((i*3+j)%7===0){m.beam([43,0,43],[43,33,43],2.1,'#77726a');m.oval(43,34,43,3.2,2,3.2,'#b2aaa0')}
   }
   if(zone==='quarry'){
@@ -146,7 +172,7 @@ function ruralDistrict(i,j,seed,worldSeed){
   }
   if(zone==='farmland'){
     for(let k=0;k<10;k++){const x=6+k*5;for(let z=3;z<58;z+=4)m.beam([x,h(x,z)+.12,z],[x+1.6,h(x+1.6,z+4)+.12,z+4],.08,k%3?'#7f8c3e':'#b49a45')}
-    if((i+j)%4===0){m.box(30,.35,30,16,4,13,'#b58a5e');m.box(30,4.5,30,17,.55,14,'#a75e3e')}
+    if((i+j)%4===0&&!appendCityAsset(m,cityModels,(i+j)%2?'farmbuilding_05':'farmbuilding_08',30,h(30,30)+.04,30,23,23)){m.box(30,.35,30,16,4,13,'#b58a5e');m.box(30,4.5,30,17,.55,14,'#a75e3e')}
   }
   const crossing=riverCenter(ox+30,oz)-ox;
   if(crossing>15&&crossing<45)for(const side of [-1,1]){
@@ -183,9 +209,10 @@ function ruralDistrict(i,j,seed,worldSeed){
   }
   return m;
 }
-function civicCampus(m,name){
+function civicCampus(m,name,cityModels){
   const {box,beam,oval}=m;
   if(name.includes('HOSPITAL')){
+    if(appendCityAsset(m,cityModels,'hospital_a',30,.28,30,48,42))return;
     box(30,.28,31,36,34,35,'#e8eeeb');
     box(18,.28,28,12,19,40,'#d0e0df');box(43,.28,33,10,23,31,'#f4f5ed');
     for(let floor=1;floor<10;floor++)for(const x of [14,21,30,39,46])box(x,floor*3.15,13.4,3.6,1.7,.13,'#507b87');
@@ -211,6 +238,11 @@ function civicCampus(m,name){
       beam([x,.9,34],[x,.9,37],.09,'#596b6a');
     }
     signText(m,'AEROPORTO',[30,9,7.7],[1,0],.2);
+  }else if(name.includes('ESTÁDIO')||name.includes('ESTADIO')){
+    if(appendCityAsset(m,cityModels,'nationalstadium',30,.28,30,118,74))return;
+    box(30,.28,30,88,12,60,'#b9b7a6');box(30,12.5,30,84,1,56,'#6b8065');
+  }else if(name.includes('DELEGACIA')&&appendCityAsset(m,cityModels,'policestation',30,.28,30,36,34)){
+    return;
   }else if(name.includes('BOMBEIROS')){
     box(29,.28,30,35,13,35,'#c06b56');box(44,13.3,30,6,12,7,'#a85043');
     for(const x of [17,29,41]){box(x,.29,12.3,9,8,.28,'#74443a');box(x,8.4,12.1,9,.45,.5,'#eee3c6')}
@@ -222,11 +254,11 @@ function civicCampus(m,name){
     signText(m,'DELEGACIA',[30,6.8,12.0],[1,0],.19);
   }
 }
-function district(i,j,seed,worldSeed) {
+function district(i,j,seed,worldSeed,cityModels) {
   const m=mesh(), {box,quad,triangle,beam,oval}=m;
   const rnd=(a,b)=>hash(i*53+a,j*61+b,seed);
   const region=regionAt(i,j,worldSeed);
-  if(isWilderness(region))return ruralDistrict(i,j,seed,worldSeed);
+  if(isWilderness(region))return ruralDistrict(i,j,seed,worldSeed,cityModels);
   const ground=['#cfb99b','#aaa995','#91a88d','#c5af84','#ac9c88','#d3c8aa'][region];
   box(30,-.22,30,60,.2,60,region===3?ground:region===4?'#9c8260':'#69747a');
   if(![0,3,4,5].includes(region)){
@@ -253,13 +285,14 @@ function district(i,j,seed,worldSeed) {
   const cityHub=nearestHub(i,j),plazaDef=CITY_PLAZAS.find(item=>item.city===cityHub.id),plaza=plazaDef&&i===cityHub.x+plazaDef.dx&&j===cityHub.z+plazaDef.dz;
   if(plaza){
     quad([20,.055,20],[40,.055,20],[40,.055,40],[20,.055,40],'#79a660');
+    appendCityAsset(m,cityModels,'park_a',30,.06,30,20,20);
     for(let n=0;n<28;n++){const x=21+hash(i+n,j,seed)*18,z=21+hash(i,j+n,seed)*18,y=.06,height=.48+hash(i+n,j+n,seed)*.35;m.blade([x-.05,y,z],[x+.05,y,z],[x+(hash(j+n,i,seed)-.5)*.1,y+height,z])}
     for(const [x,z] of [[18,18],[42,42]]){m.beam([x,.06,z],[x,2.5,z],.17,'#6b583e');m.oval(x,3.1,z,1.35,.9,1.35,'#557b4c')}
     return elevateCityMesh(m,i,j,worldSeed);
   }
   const landmark=placeAt(worldSeed,i,j).toUpperCase();
-  if(['HOSPITAL','AEROPORTO','BOMBEIROS','DELEGACIA'].some(name=>landmark.includes(name))){
-    civicCampus(m,landmark);
+  if(['HOSPITAL','AEROPORTO','BOMBEIROS','DELEGACIA','ESTÁDIO','ESTADIO'].some(name=>landmark.includes(name))){
+    civicCampus(m,landmark,cityModels);
     return elevateCityMesh(m,i,j,worldSeed);
   }
   for(let iz=0;iz<2;iz++) for(let ix=0;ix<2;ix++) {
@@ -272,6 +305,8 @@ function district(i,j,seed,worldSeed) {
     if(region===3 && id>1 && rnd(id,33)>.42)continue;
     if(region===5 && id>1)continue;
     const stories=facility.includes('AEROPORTO')?2:facility.includes('ESCOLA')?2:facility.includes('HOSPITAL')?4:facility.includes('SHOPPING')?3:region===0?5+Math.floor(rnd(id,3)*11):region===3?1+Math.floor(rnd(id,3)*2):region===4?2+Math.floor(rnd(id,3)*3):region===5?2:1+Math.floor(rnd(id,3)**1.6*5),h=3.4*stories;
+    const assetName=cityBuildingAsset(region,facility,rnd,id);
+    if(assetName&&appendCityAsset(m,cityModels,assetName,x,.26,z,w*.9,l*.9,(rnd(id,11)-.5)*.18))continue;
     const wall=facility.includes('HOSPITAL')?'#dfe8e6':facility.includes('ESCOLA')?'#e2c893':facility.includes('SHOPPING')?'#91afb8':facility.includes('AEROPORTO')?'#b5c6c6':walls[Math.floor(rnd(id,4)*walls.length)], shop=shops[Math.floor(rnd(id,5)*shops.length)];
     box(x,.26,z,w,h,l,wall);
     if(facility.includes('HOSPITAL')){
@@ -494,7 +529,7 @@ function makeScene(canvas) {
   const dust=mesh();dust.oval(0,0,0,.3,.16,.26,'#c4aa81',7);
   const airplane=mesh();airplane.beam([0,0,-3],[0,0,3],.48,'#e4e9e6',8);airplane.box(0,0,0,11,.18,1.5,'#e9ede9');airplane.box(0,.25,-2.6,3,.14,.8,'#d7e2e0');airplane.box(0,.65,-2.7,.14,1.2,.8,'#d7e2e0');
   const shadows=mesh();shadows.oval(0,.025,0,.8,.014,1.28,'#535c5c');
-  return {gl,p,uniforms,render,upload,cars,vehicles:new Map(),playerPlates:new Map(),police:upload(police),lights,sky:upload(skyline()),bikes,motos,marker:upload(marker),airplane:upload(airplane),dust:upload(dust),shadow:upload(shadows),people:new Map(),chunks:new Map()};
+  return {gl,p,uniforms,render,upload,cars,vehicles:new Map(),playerPlates:new Map(),police:upload(police),lights,sky:upload(skyline()),bikes,motos,marker:upload(marker),airplane:upload(airplane),dust:upload(dust),shadow:upload(shadows),people:new Map(),chunks:new Map(),cityModels:null};
 }
 export function draw(canvas,state,time=0) {
   let s=scenes.get(canvas);
@@ -505,6 +540,7 @@ export function draw(canvas,state,time=0) {
   }
   const {gl,p,uniforms,render}=s;
   if(gl.isContextLost()) return;
+  if(externalCityModels&&s.cityModels!==externalCityModels){for(const chunk of s.chunks.values())gl.deleteBuffer(chunk.buf);s.chunks.clear();s.cityModels=externalCityModels}
   const ratio=Math.min(globalThis.devicePixelRatio||1,1.5);
   const width=Math.max(1,Math.round(canvas.clientWidth*ratio)),height=Math.max(1,Math.round(canvas.clientHeight*ratio));
   if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
@@ -525,7 +561,7 @@ export function draw(canvas,state,time=0) {
     const ox=i*60-x,oz=j*60-z,forward=(ox+30)*sin+(oz+30)*cos;
     if(forward< -61 || Math.abs((ox+30)*cos-(oz+30)*sin)>Math.max(0,forward)*width/height*.65+75) continue;
     const key=seed+','+i+','+j;active.add(key);
-    if(!s.chunks.has(key)) s.chunks.set(key,s.upload(district(i,j,seed,state.seed)));
+    if(!s.chunks.has(key)) s.chunks.set(key,s.upload(district(i,j,seed,state.seed,s.cityModels)));
     render(s.chunks.get(key),ox,0,oz);
   }
   for(const [key,obj] of s.chunks) if(!active.has(key)){gl.deleteBuffer(obj.buf);s.chunks.delete(key);}

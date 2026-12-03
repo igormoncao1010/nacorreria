@@ -6,7 +6,9 @@ if(output!==workspace+sep+'dist')throw new Error('Diretório dist fora do worksp
 await rm(output,{recursive:true,force:true});
 await mkdir(output,{recursive:true});
 await Promise.all(files.map(f=>copyFile(f,'dist/'+f)));
-console.log('Cliente produzido em dist/ ('+files.length+' arquivos).');
+await mkdir('dist/assets',{recursive:true});
+await Promise.all(['city-models.json','city-models.bin'].map(f=>copyFile('assets/'+f,'dist/assets/'+f)));
+console.log('Cliente produzido em dist/ ('+(files.length+2)+' arquivos).');
 
 
 
