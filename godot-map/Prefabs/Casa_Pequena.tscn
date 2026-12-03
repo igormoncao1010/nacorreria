@@ -178,6 +178,8 @@ size = Vector3(1, 1, 1)
 
 [node name="Arvores" type="Node3D" parent="."]
 
+[node name="Conjuntos" type="Node3D" parent="Edificios"]
+
 [node name="Casas" type="Node3D" parent="Edificios"]
 
 [node name="Predios" type="Node3D" parent="Edificios"]
@@ -260,4 +262,10 @@ mesh = SubResource("BoxUnit")
 material_override = SubResource("Mat_sidewalk")
 position = Vector3(0, 0.24, -6.68)
 scale = Vector3(2.2, 0.16, 1.25)
+
+[node name="Caminho_para_rua" type="MeshInstance3D" parent="Edificios/Casas/Casa_Pequena"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_sidewalk")
+position = Vector3(0, 0.08, -9)
+scale = Vector3(1.25, 0.1, 4.6)
 

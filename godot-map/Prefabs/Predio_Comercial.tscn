@@ -178,6 +178,8 @@ size = Vector3(1, 1, 1)
 
 [node name="Arvores" type="Node3D" parent="."]
 
+[node name="Conjuntos" type="Node3D" parent="Edificios"]
+
 [node name="Casas" type="Node3D" parent="Edificios"]
 
 [node name="Predios" type="Node3D" parent="Edificios"]

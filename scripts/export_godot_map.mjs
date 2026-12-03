@@ -3,6 +3,7 @@ import {join} from 'node:path';
 import {CITY_HUBS,CITY_PLAZAS,HUB_RADIUS,regionAt,nearestHub} from '../regions.js';
 import {placeAt,PLACES} from '../places.js';
 import {centerUrbanLots,interiorRoadNetwork,interiorJunctions,interiorRoadDistance} from '../interior.js';
+import {REGIONAL_HIGHWAYS} from '../regional.js';
 
 const OUT='godot-map', WORLD_SEED='primavera';
 const boxUnit='BoxUnit';
@@ -31,6 +32,7 @@ function sceneWriter(rootName,{includeCamera=false}={}){
   subresources.push(`[sub_resource type="BoxMesh" id="${boxUnit}"]\nsize = Vector3(1, 1, 1)`);
   lines.push(`[gd_scene load_steps=${subresources.length+1} format=3]`,'',...subresources,'',`[node name=${esc(rootName)} type="Node3D"]`);
   for(const group of ['Terreno','Ruas','Calcadas','Faixas','Sinalizacao','Edificios','Pracas','Arvores'])lines.push('',`[node name=${esc(group)} type="Node3D" parent="."]`);
+  lines.push('',`[node name="Conjuntos" type="Node3D" parent="Edificios"]`);
   for(const group of ['Casas','Predios','PontosDeInteresse'])lines.push('',`[node name=${esc(group)} type="Node3D" parent="Edificios"]`);
   const addNode=(name,type,parent,properties=[])=>{
     lines.push('',`[node name=${esc(name)} type=${esc(type)} parent=${esc(parent)}]`,...properties);
@@ -64,6 +66,7 @@ function addHouse(scene,parent,name,lot,{color='houseA',roof='roofA',stories=1}=
     if(stories>1)addBox(`Janela_superior_${side}`,p,[side*w*.27,4.9,-d/2-.13],[1.45,1.15,.18],'glass');
   }
   addBox('Degrau',p,[0,.24,-d/2-.68],[2.2,.16,1.25],'sidewalk');
+  addBox('Caminho_para_rua',p,[0,.08,-d/2-3],[1.25,.1,4.6],'sidewalk');
   if(lot.label){addBox('Placa',p,[0,2.8,-d/2-.28],[Math.min(w*.9,10),.55,.18],'sign');labelNode(addNode,'Nome_do_local',p,lot.label,[0,2.66,-d/2-.4],[0,0,0],12)}
   lines.push('');
 }
@@ -170,17 +173,21 @@ function addCityScene(hub){
   }
   const campusNames=['HOSPITAL','AEROPORTO','BOMBEIROS','DELEGACIA','ESTÁDIO','ESTADIO'];
   let buildingNo=0,houseNo=0,campusCount=0;
+  const clusters=new Set();
   const addLot=(i,j,lot,kind,region,rank,label='')=>{
     const x=(i-hub.x)*60+lot.x-30,z=(j-hub.z)*60+lot.z-30;
     const normalized={...lot,x,z,label,width:lot.width,depth:lot.depth};
+    const cluster=safe(lot.cluster||`Conjunto_${Math.floor((i-hub.x+8)/3)+1}_${Math.floor((j-hub.z+8)/3)+1}`);
+    if(!clusters.has(cluster)){addNode(cluster,'Node3D','Edificios/Conjuntos');clusters.add(cluster)}
+    const parent=`Edificios/Conjuntos/${cluster}`;
     if(kind==='house'){
       houseNo++;
       const floors=region===4?(rank>.74?2:1):(rank>.78?2:1);
-      addHouse(scene,'Edificios/Casas',`Casa_${String(houseNo).padStart(3,'0')}`,normalized,{color:`house${String.fromCharCode(65+Math.floor(rank*5))}`,roof:`roof${String.fromCharCode(65+Math.floor(rank*4))}`,stories:floors});
+      addHouse(scene,parent,`Casa_${String(houseNo).padStart(4,'0')}`,normalized,{color:`house${String.fromCharCode(65+Math.floor(rank*5))}`,roof:`roof${String.fromCharCode(65+Math.floor(rank*4))}`,stories:floors});
     }else{
       buildingNo++;
       const floors=region===0?5+Math.floor(rank*10):region===4?3+Math.floor(rank*4):3+Math.floor(rank*3);
-      addBuilding(scene,'Edificios/Predios',`Predio_${String(buildingNo).padStart(3,'0')}`,normalized,{floors,color:`tower${String.fromCharCode(65+Math.floor(rank*5))}`});
+      addBuilding(scene,parent,`Predio_${String(buildingNo).padStart(4,'0')}`,normalized,{floors,color:`tower${String.fromCharCode(65+Math.floor(rank*5))}`});
     }
   };
   const numericSeed=seedOf(WORLD_SEED);
@@ -188,22 +195,7 @@ function addCityScene(hub){
     if(regionAt(i,j,WORLD_SEED)!==hub.region||nearestHub(i,j).id!==hub.id)continue;
     const label=placeAt(WORLD_SEED,i,j),upper=label.toUpperCase();
     if(campusNames.some(key=>upper.includes(key))){addCampus(scene,hub,i-hub.x,j-hub.z,label,hub.region);campusCount++;continue}
-    if(hub.id==='centro'){
-      for(const lot of centerUrbanLots(WORLD_SEED,i,j))addLot(i,j,lot,lot.kind,hub.region,lot.rank,lot.label);
-      continue;
-    }
-    const isPlaza=CITY_PLAZAS.some(item=>item.city===hub.id&&i===hub.x+item.dx&&j===hub.z+item.dz);
-    if(isPlaza)continue;
-    const rnd=(a,b)=>hash(i*53+a,j*61+b,numericSeed);
-    for(let iz=0;iz<2;iz++)for(let ix=0;ix<2;ix++){
-      const id=ix+iz*2,x=20+ix*20+(rnd(id,31)-.5)*9,z=20+iz*20+(rnd(id,32)-.5)*8;
-      const width=10+rnd(id,1)*9,depth=9+rnd(id,2)*10;
-      if(interiorRoadDistance(WORLD_SEED,i*60+x,j*60+z)<Math.max(width,depth)*.62+4)continue;
-      if(hub.region===3&&id>1&&rnd(id,33)>.42)continue;
-      const localLot={x,z,width,depth,rank:rnd(id,13),label:id===1?label:''};
-      const home=hub.region===3||hub.region===4&&(localLot.rank>.52);
-      addLot(i,j,localLot,home?'house':'building',hub.region,localLot.rank,localLot.label);
-    }
+    for(const lot of centerUrbanLots(WORLD_SEED,i,j))addLot(i,j,lot,lot.kind,hub.region,lot.rank,lot.label);
   }
   if(hub.id==='centro')labelNode(addNode,'Nome_da_cidade','.',hub.name,[0,1.2,-510],[0,0,0],60);
   if(hub.id==='aurora')labelNode(addNode,'Nome_da_cidade','.',hub.name,[0,1.2,-510],[0,0,0],60);
@@ -244,19 +236,24 @@ for(const side of [-1,1]){
 for(const [index,[x,z]] of [[-22,-22],[22,-22],[-22,22],[22,22]].entries())blockLines.push(`[node name="Casa_${index+1}" parent="." instance=ExtResource("Casa")]`,`position = ${v3(x,0,z)}`,'');
 await writeFile(join(OUT,'Prefabs','Quadra_Residencial.tscn'),blockLines.join('\n'),'utf8');
 
-const mainMaterials=[`[sub_resource type="StandardMaterial3D" id="MapGrass"]\nalbedo_color = Color(0.32, 0.55, 0.25, 1)\nroughness = 1`,`[sub_resource type="BoxMesh" id="WorldBox"]\nsize = Vector3(1, 1, 1)`];
+const mainMaterials=[`[sub_resource type="StandardMaterial3D" id="MapGrass"]\nalbedo_color = Color(0.32, 0.55, 0.25, 1)\nroughness = 1`,`[sub_resource type="StandardMaterial3D" id="HighwayAsphalt"]\nalbedo_color = Color(0.24, 0.26, 0.28, 1)`,`[sub_resource type="BoxMesh" id="WorldBox"]\nsize = Vector3(1, 1, 1)`];
 const mainResources=cityFiles.map((item,index)=>`[ext_resource type="PackedScene" path="res://Cidades/${item.filename}" id="${index+1}"]`);
-const mapLines=[`[gd_scene load_steps=${1+mainMaterials.length+mainResources.length} format=3]`,'',...mainResources,'',...mainMaterials,'','[node name="Mapa_16x16" type="Node3D"]','','[node name="Terreno_16x16" type="MeshInstance3D" parent="."]','mesh = SubResource("WorldBox")','material_override = SubResource("MapGrass")','position = Vector3(0, -0.35, 0)','scale = Vector3(7680, 0.5, 7680)',''];
+const mapLines=[`[gd_scene load_steps=${1+mainMaterials.length+mainResources.length} format=3]`,'',...mainResources,'',...mainMaterials,'','[node name="Mapa_16x16" type="Node3D"]','','[node name="Terreno_16x16" type="MeshInstance3D" parent="."]','mesh = SubResource("WorldBox")','material_override = SubResource("MapGrass")','position = Vector3(0, -0.35, 0)','scale = Vector3(7680, 0.5, 7680)','','[node name="Rodovias_Regionais" type="Node3D" parent="."]',''];
 const mapCenters={centro:[30,30],aurora:[2430,-2850],cima:[-2610,-2670],sol:[-2370,2430]};
 for(const [index,item] of cityFiles.entries()){
   const name=safe(item.hub.name),position=mapCenters[item.hub.id];
   mapLines.push(`[node name=${esc(name)} parent="." instance=ExtResource("${index+1}")]`,`position = ${v3(position[0],0,position[1])}`,'');
+}
+let highwayNo=0;
+for(const road of REGIONAL_HIGHWAYS)for(let index=1;index<road.points.length;index++){
+  const a=road.points[index-1],b=road.points[index],dx=b.x-a.x,dz=b.z-a.z,length=Math.hypot(dx,dz),angle=Math.atan2(-dz,dx);
+  mapLines.push(`[node name=${esc(`Trecho_${++highwayNo}_${safe(road.id)}`)} type="MeshInstance3D" parent="Rodovias_Regionais"]`,'mesh = SubResource("WorldBox")','material_override = SubResource("HighwayAsphalt")',`position = ${v3((a.x+b.x)/2,.08,(a.z+b.z)/2)}`,`scale = ${v3(length+.4,.16,road.width*2)}`,`rotation_degrees = ${v3(0,angle*180/Math.PI,0)}`,'');
 }
 mapLines.push('[node name="Luz_Mapa" type="DirectionalLight3D" parent="."]',`rotation_degrees = ${v3(-58,-28,0)}`,'light_energy = 1.25','shadow_enabled = true','','[node name="Camera_Mapa" type="Camera3D" parent="."]',`position = ${v3(0,5900,0)}`,`rotation_degrees = ${v3(-90,0,0)}`,'current = true','fov = 65','');
 await writeFile(join(OUT,'Mapa_16x16.tscn'),mapLines.join('\n'),'utf8');
 
 const project=`; Engine configuration file.\n; Editable low-poly map for Na Correria.\nconfig_version=5\n\n[application]\nconfig/name="Na Correria - Mapa Editavel"\nrun/main_scene="res://Mapa_16x16.tscn"\n\n[rendering]\nrenderer/rendering_method="gl_compatibility"\nrenderer/rendering_method.mobile="gl_compatibility"\nenvironment/defaults/default_clear_color=Color(0.56, 0.72, 0.78, 1)\n`;
 await writeFile(join(OUT,'project.godot'),project,'utf8');
-await writeFile(join(OUT,'README.md'),`# Mapa editável de Na Correria para Godot\n\nProjeto 3D em formato nativo do Godot 4. Abra a pasta **godot-map** pelo Project Manager e escolha \`project.godot\`. A cena inicial reúne as quatro cidades na grade regional 16×16.\n\n## Cidades editáveis\n\nEm \`Cidades/\`, abra qualquer cena para editar aquela cidade isoladamente. Cada construção é um nó \`Node3D\` com componentes \`MeshInstance3D\` nomeados (corpo, telhado, janelas, porta e placa); você pode selecionar o nó pai, duplicar com **Ctrl+D**, mover pelo gizmo e trocar cores/tamanhos no Inspector. Ruas, calçadas, faixas, semáforos e praças também ficam em grupos separados.\n\n- Centro Novo: 200 casas e 150 prédios, organizados em núcleo comercial e bairros residenciais.\n- Cidade Aurora, Cidade de Cima e Cidade do Sol: vias e construções distribuídas conforme a malha atual do jogo.\n- \`Prefabs/\` contém \`Casa_Pequena.tscn\`, \`Predio_Comercial.tscn\` e \`Quadra_Residencial.tscn\` para arrastar para uma cidade ou duplicar.\n\n## Montar bairros\n\nPara agrupar uma quadra nova, duplique construções, selecione os nós e use **Ctrl+G** para agrupá-los em um novo \`Node3D\`. Salve o grupo como cena para reutilizar em outra cidade. O arquivo \`Mapa_16x16.tscn\` posiciona as cidades no mapa inteiro; abrir uma cena de \`Cidades/\` permite trabalhar numa cidade sem navegar pelo mapa todo.\n\nAs casas e prédios foram criados como primitivas editáveis do Godot. O mapa mantém os eixos das ruas e as quantidades solicitadas em Centro Novo, e não depende de addons.\n`,'utf8');
+await writeFile(join(OUT,'README.md'),`# Mapa editável de Na Correria para Godot\n\nProjeto 3D em formato nativo do Godot 4. Abra a pasta **godot-map** pelo Project Manager e escolha \`project.godot\`. A cena inicial reúne as quatro cidades na grade regional 16×16.\n\n## Cidades editáveis\n\nEm \`Cidades/\`, abra qualquer cena para editar aquela cidade isoladamente. Cada construção é um nó \`Node3D\` com componentes \`MeshInstance3D\` nomeados (corpo, telhado, janelas, porta e placa); você pode selecionar o nó pai, duplicar com **Ctrl+D**, mover pelo gizmo e trocar cores/tamanhos no Inspector. Ruas, calçadas, faixas, semáforos e praças também ficam em grupos separados.\n\n- Centro Novo: 300 casas e 148 prédios, organizados em núcleo comercial e conjuntos residenciais.\n- Cidade Aurora, Cidade de Cima e Cidade do Sol: mais 700 casas em conjuntos, além dos prédios e pontos públicos.\n- Cerca de 1.000 casas no total. Os conjuntos ficam agrupados em Edificios/Conjuntos, com casas individuais fáceis de selecionar e duplicar.\n- \`Prefabs/\` contém \`Casa_Pequena.tscn\`, \`Predio_Comercial.tscn\` e \`Quadra_Residencial.tscn\` para arrastar para uma cidade ou duplicar.\n\n## Montar bairros\n\nPara agrupar uma quadra nova, duplique construções, selecione os nós e use **Ctrl+G** para agrupá-los em um novo \`Node3D\`. Salve o grupo como cena para reutilizar em outra cidade. O arquivo \`Mapa_16x16.tscn\` posiciona as cidades no mapa inteiro; abrir uma cena de \`Cidades/\` permite trabalhar numa cidade sem navegar pelo mapa todo.\n\nAs casas e prédios foram criados como primitivas editáveis do Godot. Ruas, calçadas, faixas, semáforos e praças estão em grupos separados, e os conjuntos residenciais têm caminhos de entrada para as casas. O mapa não depende de addons.\n`,'utf8');
 await writeFile(join(OUT,'MAPA_INFO.json'),JSON.stringify({seed:WORLD_SEED,mapGrid:'16x16',units:'metres',cities:stats},null,2),'utf8');
 console.log(JSON.stringify(stats.map(({city,homes,buildings,campuses,roadSegments,signals})=>({city,homes,buildings,campuses,roadSegments,signals}))));

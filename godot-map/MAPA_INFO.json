@@ -5,32 +5,32 @@
   "cities": [
     {
       "city": "Centro Novo",
-      "homes": 200,
-      "buildings": 150,
+      "homes": 300,
+      "buildings": 148,
       "campuses": 8,
       "roadSegments": 122,
       "signals": 37
     },
     {
       "city": "Cidade Aurora",
-      "homes": 0,
-      "buildings": 298,
+      "homes": 150,
+      "buildings": 300,
       "campuses": 7,
       "roadSegments": 114,
       "signals": 28
     },
     {
       "city": "Cidade de Cima",
-      "homes": 66,
-      "buildings": 69,
+      "homes": 275,
+      "buildings": 70,
       "campuses": 3,
       "roadSegments": 114,
       "signals": 28
     },
     {
       "city": "Cidade do Sol",
-      "homes": 109,
-      "buildings": 0,
+      "homes": 275,
+      "buildings": 70,
       "campuses": 5,
       "roadSegments": 114,
       "signals": 28

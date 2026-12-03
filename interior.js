@@ -1,4 +1,4 @@
-import {nearestHub,regionAt,CITY_PLAZAS} from './regions.js';
+import {nearestHub,regionAt,CITY_PLAZAS,CITY_HUBS} from './regions.js';
 import {placeAt,PLACES} from './places.js';
 
 const BLOCK=60,HALF=480;
@@ -158,39 +158,41 @@ function planHash(x,z,seed){let n=Math.imul(x^seed,1597334677)^Math.imul(z+seed,
 function centerUrbanPlan(seed){
   const key=String(seed);if(urbanPlans.has(key))return urbanPlans.get(key);
   let numericSeed=0;for(const character of key)numericSeed=Math.imul(numericSeed,31)+character.charCodeAt(0)|0;
-  const candidates=[],campus=['HOSPITAL','AEROPORTO','BOMBEIROS','DELEGACIA','ESTÁDIO','ESTADIO'];
+  const plan=new Map(),campus=['HOSPITAL','AEROPORTO','BOMBEIROS','DELEGACIA','ESTÁDIO','ESTADIO'];
   const positions=[8,22,38,52];
-  for(let j=-8;j<=8;j++)for(let i=-8;i<=8;i++){
-    if(regionAt(i,j,seed)!==5||CITY_PLAZAS.some(plaza=>plaza.city==='centro'&&plaza.dx===i&&plaza.dz===j))continue;
-    const label=placeAt(seed,i,j),upper=label.toUpperCase();
-    if(campus.some(name=>upper.includes(name)))continue;
-    const poi=!PLACES.includes(label),hub=nearestHub(i,j);
-    for(let iz=0;iz<positions.length;iz++)for(let ix=0;ix<positions.length;ix++){
-      const id=ix+iz*positions.length,rnd=(a,b)=>planHash(i*53+a,j*61+b,numericSeed);
-      const x=positions[ix]+(rnd(id,31)-.5)*.7,z=positions[iz]+(rnd(id,32)-.5)*.7;
-      const width=10.8+rnd(id,1)*1.4,depth=10.8+rnd(id,2)*1.4;
-      if(interiorRoadDistance(seed,i*60+x,j*60+z)<Math.max(width,depth)*.62+4)continue;
-      if([[9.5,30],[30,9.5],[50.5,30],[30,50.5]].some(([tx,tz])=>Math.hypot(x-tx,z-tz)<8))continue;
-      const radius=Math.hypot((i-hub.x)*60+x-30,(j-hub.z)*60+z-30)/(hub.scale||1);
-      candidates.push({chunkX:i,chunkZ:j,id,x,z,width,depth,radius,label:poi?label:'',rank:rnd(id,47)});
+  const quotas={centro:{homes:300,buildings:148},aurora:{homes:150,buildings:300},cima:{homes:275,buildings:70},sol:{homes:275,buildings:70}};
+  for(const hub of CITY_HUBS){
+    const candidates=[];
+    for(let j=hub.z-8;j<=hub.z+8;j++)for(let i=hub.x-8;i<=hub.x+8;i++){
+      if(regionAt(i,j,seed)!==hub.region||nearestHub(i,j).id!==hub.id||CITY_PLAZAS.some(plaza=>plaza.city===hub.id&&plaza.dx===i-hub.x&&plaza.dz===j-hub.z))continue;
+      const label=placeAt(seed,i,j),upper=label.toUpperCase();
+      if(campus.some(name=>upper.includes(name)))continue;
+      const poi=!PLACES.includes(label);
+      for(let iz=0;iz<positions.length;iz++)for(let ix=0;ix<positions.length;ix++){
+        const id=ix+iz*positions.length,rnd=(a,b)=>planHash(i*53+a,j*61+b,numericSeed);
+        const x=positions[ix]+(rnd(id,31)-.5)*.7,z=positions[iz]+(rnd(id,32)-.5)*.7;
+        const width=10.8+rnd(id,1)*1.4,depth=10.8+rnd(id,2)*1.4;
+        if(interiorRoadDistance(seed,i*60+x,j*60+z)<Math.max(width,depth)*.62+4)continue;
+        if([[9.5,30],[30,9.5],[50.5,30],[30,50.5]].some(([tx,tz])=>Math.hypot(x-tx,z-tz)<8))continue;
+        const radius=Math.hypot((i-hub.x)*60+x-30,(j-hub.z)*60+z-30)/(hub.scale||1);
+        const cluster=`Conjunto_${Math.floor((i-hub.x+8)/3)+1}_${Math.floor((j-hub.z+8)/3)+1}`;
+        candidates.push({chunkX:i,chunkZ:j,id,x,z,width,depth,radius,label:poi?label:'',rank:rnd(id,47),cluster,city:hub.id});
+      }
     }
+    const quota=quotas[hub.id],siteKey=lot=>`${lot.chunkX}:${lot.chunkZ}:${lot.id}`;
+    const business=[],used=new Set(),labeledChunks=new Set();
+    const takeBusiness=lot=>{const key=siteKey(lot);if(used.has(key))return;used.add(key);business.push(lot)};
+    for(const lot of candidates.filter(item=>item.label).sort((a,b)=>a.radius-b.radius||a.rank-b.rank)){
+      const chunk=`${lot.chunkX}:${lot.chunkZ}`;if(labeledChunks.has(chunk))continue;labeledChunks.add(chunk);takeBusiness(lot);
+    }
+    for(const lot of [...candidates].sort((a,b)=>a.radius-b.radius||a.rank-b.rank)){if(business.length>=quota.buildings)break;takeBusiness(lot)}
+    const homes=[...candidates].sort((a,b)=>b.radius-a.radius||a.rank-b.rank).filter(lot=>!used.has(siteKey(lot))).slice(0,quota.homes);
+    for(const lot of business){const chunk=`${lot.chunkX}:${lot.chunkZ}`;if(!plan.has(chunk))plan.set(chunk,[]);plan.get(chunk).push({...lot,kind:'building'})}
+    for(const lot of homes){const chunk=`${lot.chunkX}:${lot.chunkZ}`;if(!plan.has(chunk))plan.set(chunk,[]);plan.get(chunk).push({...lot,kind:'house'})}
   }
-  const byCenter=[...candidates].sort((a,b)=>a.radius-b.radius||a.rank-b.rank);
-  const business=[],seen=new Set(),siteKey=lot=>`${lot.chunkX}:${lot.chunkZ}:${lot.id}`;
-  for(const lot of candidates.filter(item=>item.label).sort((a,b)=>a.rank-b.rank)){
-    const chunk=`${lot.chunkX}:${lot.chunkZ}`;
-    if(seen.has(chunk))continue;
-    seen.add(chunk);business.push(lot);
-  }
-  for(const lot of byCenter){if(business.length>=150)break;const key=siteKey(lot);if(!business.some(item=>siteKey(item)===key))business.push(lot)}
-  const businessKeys=new Set(business.map(siteKey));
-  const homes=[...candidates].sort((a,b)=>b.radius-a.radius||a.rank-b.rank).filter(lot=>!businessKeys.has(siteKey(lot))).slice(0,200);
-  const plan=new Map();
-  for(const lot of business)for(const kind of ['building']){const key=`${lot.chunkX}:${lot.chunkZ}`;if(!plan.has(key))plan.set(key,[]);plan.get(key).push({...lot,kind})}
-  for(const lot of homes){const key=`${lot.chunkX}:${lot.chunkZ}`;if(!plan.has(key))plan.set(key,[]);plan.get(key).push({...lot,kind:'house'})}
   urbanPlans.set(key,plan);if(urbanPlans.size>8)urbanPlans.delete(urbanPlans.keys().next().value);return plan;
 }
 export function centerUrbanLots(seed,chunkX,chunkZ){
-  if(nearestHub(chunkX,chunkZ).id!=='centro')return [];
+  if(!['centro','aurora','cima','sol'].includes(nearestHub(chunkX,chunkZ).id))return [];
   return centerUrbanPlan(seed).get(`${chunkX}:${chunkZ}`)||[];
 }

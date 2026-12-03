@@ -35,13 +35,10 @@ function sceneryAtChunk(seed,i,j){
       if(Math.floor(x/BLOCK)===i&&Math.floor(z/BLOCK)===j)obstacles.push({x,z,r:.65,label:'poste'});
     }
     if(plaza){for(const [dx,dz] of [[18,18],[42,42]])obstacles.push({x:ox+dx,z:oz+dz,r:1.05,label:'árvore'})}
-    else if(region===5){for(const lot of centerUrbanLots(seed,i,j))obstacles.push({x:ox+lot.x,z:oz+lot.z,w:lot.width+1.2,d:lot.depth+1.2,label:lot.kind==='house'?'casa':'prédio'})}
-    else for(let iz=0;iz<2;iz++)for(let ix=0;ix<2;ix++){
-      const rnd=(a,b)=>seededHash(i*53+a,j*61+b,numericSeed),landmark=placeAt(seed,i,j).toUpperCase();
-      if(['HOSPITAL','AEROPORTO','BOMBEIROS','DELEGACIA'].some(name=>landmark.includes(name))){obstacles.push({x:ox+30,z:oz+30,w:40,d:38,label:'prédio'});break}
-      const id=ix+iz*2,x=ox+20+ix*20+(rnd(id,31)-.5)*9,z=oz+20+iz*20+(rnd(id,32)-.5)*8,w=10+rnd(id,1)*9,d=9+rnd(id,2)*10;
-      if(interiorRoadDistance(seed,x,z)<Math.max(w,d)*.62+4||region===3&&id>1&&rnd(id,33)>.42||region===5&&id>1)continue;
-      obstacles.push({x,z,w:w+1.1,d:d+1.1,label:'prédio'});
+    else {
+      const landmark=placeAt(seed,i,j).toUpperCase();
+      if(['HOSPITAL','AEROPORTO','BOMBEIROS','DELEGACIA','ESTÁDIO','ESTADIO'].some(name=>landmark.includes(name)))obstacles.push({x:ox+30,z:oz+30,w:52,d:48,label:'prédio'});
+      else for(const lot of centerUrbanLots(seed,i,j))obstacles.push({x:ox+lot.x,z:oz+lot.z,w:lot.width+1.2,d:lot.depth+1.2,label:lot.kind==='house'?'casa':'prédio'});
     }
   }
   sceneryCache.set(key,obstacles);if(sceneryCache.size>8192)sceneryCache.delete(sceneryCache.keys().next().value);return obstacles;

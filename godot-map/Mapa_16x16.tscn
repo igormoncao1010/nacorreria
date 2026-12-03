@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://Cidades/Centro_Novo.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://Cidades/Cidade_Aurora.tscn" id="2"]
@@ -8,6 +8,8 @@
 [sub_resource type="StandardMaterial3D" id="MapGrass"]
 albedo_color = Color(0.32, 0.55, 0.25, 1)
 roughness = 1
+[sub_resource type="StandardMaterial3D" id="HighwayAsphalt"]
+albedo_color = Color(0.24, 0.26, 0.28, 1)
 [sub_resource type="BoxMesh" id="WorldBox"]
 size = Vector3(1, 1, 1)
 
@@ -18,6 +20,8 @@ mesh = SubResource("WorldBox")
 material_override = SubResource("MapGrass")
 position = Vector3(0, -0.35, 0)
 scale = Vector3(7680, 0.5, 7680)
+
+[node name="Rodovias_Regionais" type="Node3D" parent="."]
 
 [node name="Centro_Novo" parent="." instance=ExtResource("1")]
 position = Vector3(30, 0, 30)
@@ -30,6 +34,657 @@ position = Vector3(-2610, 0, -2670)
 
 [node name="Cidade_do_Sol" parent="." instance=ExtResource("4")]
 position = Vector3(-2370, 0, 2430)
+
+[node name="Trecho_1_br_116_central" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(1464, 0.08, -3720)
+scale = Vector3(455.768, 0.16, 28)
+rotation_degrees = Vector3(0, -108.435, 0)
+
+[node name="Trecho_2_br_116_central" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(1224, 0.08, -3384)
+scale = Vector3(413.312, 0.16, 28)
+rotation_degrees = Vector3(0, -144.462, 0)
+
+[node name="Trecho_3_br_116_central" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(864, 0.08, -3120)
+scale = Vector3(480.4, 0.16, 28)
+rotation_degrees = Vector3(0, -143.13, 0)
+
+[node name="Trecho_4_br_116_central" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(504, 0.08, -2760)
+scale = Vector3(547.684, 0.16, 28)
+rotation_degrees = Vector3(0, -127.875, 0)
+
+[node name="Trecho_5_br_116_central" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(216, 0.08, -2280)
+scale = Vector3(580.386, 0.16, 28)
+rotation_degrees = Vector3(0, -114.444, 0)
+
+[node name="Trecho_6_br_116_central" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(48, 0.08, -1608)
+scale = Vector3(822.028, 0.16, 28)
+rotation_degrees = Vector3(0, -96.71, 0)
+
+[node name="Trecho_7_br_116_central" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-72, 0.08, -1008)
+scale = Vector3(410.512, 0.16, 28)
+rotation_degrees = Vector3(0, -110.556, 0)
+
+[node name="Trecho_8_br_116_central" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-360, 0.08, -696)
+scale = Vector3(494.59, 0.16, 28)
+rotation_degrees = Vector3(0, -150.945, 0)
+
+[node name="Trecho_9_br_116_central" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-792, 0.08, -432)
+scale = Vector3(519.599, 0.16, 28)
+rotation_degrees = Vector3(0, -146.31, 0)
+
+[node name="Trecho_10_br_116_central" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-1032, 0.08, -96)
+scale = Vector3(387.388, 0.16, 28)
+rotation_degrees = Vector3(0, -97.125, 0)
+
+[node name="Trecho_11_br_116_central" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-936, 0.08, 312)
+scale = Vector3(494.59, 0.16, 28)
+rotation_degrees = Vector3(0, -60.945, 0)
+
+[node name="Trecho_12_br_116_central" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-600, 0.08, 696)
+scale = Vector3(547.684, 0.16, 28)
+rotation_degrees = Vector3(0, -37.875, 0)
+
+[node name="Trecho_13_br_116_central" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-168, 0.08, 1008)
+scale = Vector3(519.599, 0.16, 28)
+rotation_degrees = Vector3(0, -33.69, 0)
+
+[node name="Trecho_14_br_116_central" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(48, 0.08, 1560)
+scale = Vector3(816.4, 0.16, 28)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Trecho_15_br_116_central" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(24, 0.08, 2424)
+scale = Vector3(913.662, 0.16, 28)
+rotation_degrees = Vector3(0, -93.013, 0)
+
+[node name="Trecho_16_br_116_central" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(72, 0.08, 3408)
+scale = Vector3(1066.173, 0.16, 28)
+rotation_degrees = Vector3(0, -82.235, 0)
+
+[node name="Trecho_17_anel_centro_oeste" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-3648, 0.08, 648)
+scale = Vector3(410.512, 0.16, 22)
+rotation_degrees = Vector3(0, 20.556, 0)
+
+[node name="Trecho_18_anel_centro_oeste" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-3288, 0.08, 432)
+scale = Vector3(442.938, 0.16, 22)
+rotation_degrees = Vector3(0, 40.601, 0)
+
+[node name="Trecho_19_anel_centro_oeste" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-2904, 0.08, 192)
+scale = Vector3(473.145, 0.16, 22)
+rotation_degrees = Vector3(0, 23.962, 0)
+
+[node name="Trecho_20_anel_centro_oeste" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-2400, 0.08, 48)
+scale = Vector3(584.345, 0.16, 22)
+rotation_degrees = Vector3(0, 9.462, 0)
+
+[node name="Trecho_21_anel_centro_oeste" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-1848, 0.08, -144)
+scale = Vector3(601.838, 0.16, 22)
+rotation_degrees = Vector3(0, 28.61, 0)
+
+[node name="Trecho_22_anel_centro_oeste" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-1320, 0.08, -288)
+scale = Vector3(528.4, 0.16, 22)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Trecho_23_anel_centro_leste" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(312, 0.08, -240)
+scale = Vector3(528.4, 0.16, 22)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Trecho_24_anel_centro_leste" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(792, 0.08, -144)
+scale = Vector3(473.145, 0.16, 22)
+rotation_degrees = Vector3(0, -23.962, 0)
+
+[node name="Trecho_25_anel_centro_leste" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(1296, 0.08, -24)
+scale = Vector3(578.397, 0.16, 22)
+rotation_degrees = Vector3(0, -4.764, 0)
+
+[node name="Trecho_26_anel_centro_leste" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(1920, 0.08, 24)
+scale = Vector3(674.112, 0.16, 22)
+rotation_degrees = Vector3(0, -4.086, 0)
+
+[node name="Trecho_27_anel_centro_leste" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(2616, 0.08, 144)
+scale = Vector3(745.56, 0.16, 22)
+rotation_degrees = Vector3(0, -14.931, 0)
+
+[node name="Trecho_28_anel_centro_leste" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(3408, 0.08, 264)
+scale = Vector3(865.732, 0.16, 22)
+rotation_degrees = Vector3(0, -3.18, 0)
+
+[node name="Trecho_29_br_116_sul" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-3720, 0.08, 3072)
+scale = Vector3(473.145, 0.16, 26)
+rotation_degrees = Vector3(0, 23.962, 0)
+
+[node name="Trecho_30_br_116_sul" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-3312, 0.08, 2880)
+scale = Vector3(429.725, 0.16, 26)
+rotation_degrees = Vector3(0, 26.565, 0)
+
+[node name="Trecho_31_br_116_sul" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-2904, 0.08, 2664)
+scale = Vector3(494.59, 0.16, 26)
+rotation_degrees = Vector3(0, 29.055, 0)
+
+[node name="Trecho_32_br_116_sul" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-2376, 0.08, 2520)
+scale = Vector3(626.243, 0.16, 26)
+rotation_degrees = Vector3(0, 4.399, 0)
+
+[node name="Trecho_33_br_116_sul" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-1800, 0.08, 2568)
+scale = Vector3(547.684, 0.16, 26)
+rotation_degrees = Vector3(0, -15.255, 0)
+
+[node name="Trecho_34_br_116_sul" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-1296, 0.08, 2760)
+scale = Vector3(537.056, 0.16, 26)
+rotation_degrees = Vector3(0, -26.565, 0)
+
+[node name="Trecho_35_br_116_sul" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-840, 0.08, 3000)
+scale = Vector3(494.59, 0.16, 26)
+rotation_degrees = Vector3(0, -29.055, 0)
+
+[node name="Trecho_36_br_116_sul" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-312, 0.08, 3096)
+scale = Vector3(626.243, 0.16, 26)
+rotation_degrees = Vector3(0, 4.399, 0)
+
+[node name="Trecho_37_br_116_sul" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(288, 0.08, 3024)
+scale = Vector3(584.345, 0.16, 26)
+rotation_degrees = Vector3(0, 9.462, 0)
+
+[node name="Trecho_38_br_116_sul" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(864, 0.08, 3000)
+scale = Vector3(578.397, 0.16, 26)
+rotation_degrees = Vector3(0, -4.764, 0)
+
+[node name="Trecho_39_br_116_sul" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(1416, 0.08, 2976)
+scale = Vector3(537.056, 0.16, 26)
+rotation_degrees = Vector3(0, 10.305, 0)
+
+[node name="Trecho_40_br_116_sul" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(1896, 0.08, 2784)
+scale = Vector3(519.599, 0.16, 26)
+rotation_degrees = Vector3(0, 33.69, 0)
+
+[node name="Trecho_41_br_116_sul" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(2304, 0.08, 2448)
+scale = Vector3(543.458, 0.16, 26)
+rotation_degrees = Vector3(0, 45, 0)
+
+[node name="Trecho_42_br_116_sul" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(2760, 0.08, 2208)
+scale = Vector3(537.056, 0.16, 26)
+rotation_degrees = Vector3(0, 10.305, 0)
+
+[node name="Trecho_43_br_116_sul" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(3216, 0.08, 2328)
+scale = Vector3(510.647, 0.16, 26)
+rotation_degrees = Vector3(0, -41.186, 0)
+
+[node name="Trecho_44_br_116_sul" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(3648, 0.08, 2592)
+scale = Vector3(517.376, 0.16, 26)
+rotation_degrees = Vector3(0, -21.801, 0)
+
+[node name="Trecho_45_acesso_cidade_de_cima" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-3216, 0.08, -1248)
+scale = Vector3(429.725, 0.16, 18)
+rotation_degrees = Vector3(0, 63.435, 0)
+
+[node name="Trecho_46_acesso_cidade_de_cima" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-3144, 0.08, -1656)
+scale = Vector3(435.058, 0.16, 18)
+rotation_degrees = Vector3(0, 96.34, 0)
+
+[node name="Trecho_47_acesso_cidade_de_cima" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-3024, 0.08, -1968)
+scale = Vector3(346.533, 0.16, 18)
+rotation_degrees = Vector3(0, 33.69, 0)
+
+[node name="Trecho_48_acesso_cidade_de_cima" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-2664, 0.08, -2112)
+scale = Vector3(442.938, 0.16, 18)
+rotation_degrees = Vector3(0, 12.529, 0)
+
+[node name="Trecho_49_acesso_cidade_de_cima" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-2280, 0.08, -2304)
+scale = Vector3(442.938, 0.16, 18)
+rotation_degrees = Vector3(0, 40.601, 0)
+
+[node name="Trecho_50_acesso_cidade_de_cima" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-2136, 0.08, -2616)
+scale = Vector3(339.811, 0.16, 18)
+rotation_degrees = Vector3(0, 98.13, 0)
+
+[node name="Trecho_51_acesso_cidade_de_cima" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-2304, 0.08, -2904)
+scale = Vector3(375.292, 0.16, 18)
+rotation_degrees = Vector3(0, 140.194, 0)
+
+[node name="Trecho_52_acesso_cidade_de_cima" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-2568, 0.08, -2880)
+scale = Vector3(375.292, 0.16, 18)
+rotation_degrees = Vector3(0, -129.806, 0)
+
+[node name="Trecho_53_acesso_cidade_de_cima" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-2616, 0.08, -2544)
+scale = Vector3(410.512, 0.16, 18)
+rotation_degrees = Vector3(0, -69.444, 0)
+
+[node name="Trecho_54_acesso_cidade_de_cima" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-2304, 0.08, -2280)
+scale = Vector3(501.535, 0.16, 18)
+rotation_degrees = Vector3(0, -16.699, 0)
+
+[node name="Trecho_55_acesso_cidade_de_cima" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-1848, 0.08, -2280)
+scale = Vector3(455.768, 0.16, 18)
+rotation_degrees = Vector3(0, 18.435, 0)
+
+[node name="Trecho_56_acesso_cidade_de_cima" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-1488, 0.08, -2496)
+scale = Vector3(407.694, 0.16, 18)
+rotation_degrees = Vector3(0, 45, 0)
+
+[node name="Trecho_57_acesso_cidade_de_cima" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-1272, 0.08, -2856)
+scale = Vector3(455.768, 0.16, 18)
+rotation_degrees = Vector3(0, 71.565, 0)
+
+[node name="Trecho_58_acesso_cidade_de_cima" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-1320, 0.08, -3216)
+scale = Vector3(375.292, 0.16, 18)
+rotation_degrees = Vector3(0, 129.806, 0)
+
+[node name="Trecho_59_ligacao_serra_centro" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-1920, 0.08, -936)
+scale = Vector3(501.535, 0.16, 18)
+rotation_degrees = Vector3(0, -16.699, 0)
+
+[node name="Trecho_60_ligacao_serra_centro" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-1512, 0.08, -720)
+scale = Vector3(442.938, 0.16, 18)
+rotation_degrees = Vector3(0, -40.601, 0)
+
+[node name="Trecho_61_ligacao_serra_centro" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-1176, 0.08, -432)
+scale = Vector3(442.938, 0.16, 18)
+rotation_degrees = Vector3(0, -40.601, 0)
+
+[node name="Trecho_62_ligacao_serra_centro" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-888, 0.08, 24)
+scale = Vector3(668.963, 0.16, 18)
+rotation_degrees = Vector3(0, -68.962, 0)
+
+[node name="Trecho_63_ligacao_serra_centro" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-576, 0.08, 600)
+scale = Vector3(653.271, 0.16, 18)
+rotation_degrees = Vector3(0, -53.973, 0)
+
+[node name="Trecho_64_ligacao_serra_centro" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-168, 0.08, 1008)
+scale = Vector3(519.599, 0.16, 18)
+rotation_degrees = Vector3(0, -33.69, 0)
+
+[node name="Trecho_65_contorno_aurora" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(1128, 0.08, -3696)
+scale = Vector3(501.535, 0.16, 18)
+rotation_degrees = Vector3(0, -106.699, 0)
+
+[node name="Trecho_66_contorno_aurora" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(1128, 0.08, -3216)
+scale = Vector3(501.535, 0.16, 18)
+rotation_degrees = Vector3(0, -73.301, 0)
+
+[node name="Trecho_67_contorno_aurora" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(1416, 0.08, -2784)
+scale = Vector3(578.397, 0.16, 18)
+rotation_degrees = Vector3(0, -41.634, 0)
+
+[node name="Trecho_68_contorno_aurora" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(1872, 0.08, -2448)
+scale = Vector3(560.171, 0.16, 18)
+rotation_degrees = Vector3(0, -30.964, 0)
+
+[node name="Trecho_69_contorno_aurora" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(2376, 0.08, -2256)
+scale = Vector3(537.056, 0.16, 18)
+rotation_degrees = Vector3(0, -10.305, 0)
+
+[node name="Trecho_70_contorno_aurora" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(2880, 0.08, -2256)
+scale = Vector3(489.906, 0.16, 18)
+rotation_degrees = Vector3(0, 11.31, 0)
+
+[node name="Trecho_71_contorno_aurora" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(3336, 0.08, -2424)
+scale = Vector3(494.59, 0.16, 18)
+rotation_degrees = Vector3(0, 29.055, 0)
+
+[node name="Trecho_72_contorno_aurora" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(3720, 0.08, -2616)
+scale = Vector3(365.957, 0.16, 18)
+rotation_degrees = Vector3(0, 23.199, 0)
+
+[node name="Trecho_73_ligacao_aurora_centro" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(2304, 0.08, -2736)
+scale = Vector3(517.376, 0.16, 20)
+rotation_degrees = Vector3(0, -111.801, 0)
+
+[node name="Trecho_74_ligacao_aurora_centro" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(2064, 0.08, -2280)
+scale = Vector3(519.599, 0.16, 20)
+rotation_degrees = Vector3(0, -123.69, 0)
+
+[node name="Trecho_75_ligacao_aurora_centro" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(1728, 0.08, -1896)
+scale = Vector3(510.647, 0.16, 20)
+rotation_degrees = Vector3(0, -138.814, 0)
+
+[node name="Trecho_76_ligacao_aurora_centro" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(1296, 0.08, -1584)
+scale = Vector3(560.171, 0.16, 20)
+rotation_degrees = Vector3(0, -149.036, 0)
+
+[node name="Trecho_77_ligacao_aurora_centro" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(864, 0.08, -1224)
+scale = Vector3(578.397, 0.16, 20)
+rotation_degrees = Vector3(0, -131.634, 0)
+
+[node name="Trecho_78_ligacao_aurora_centro" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(600, 0.08, -792)
+scale = Vector3(455.768, 0.16, 20)
+rotation_degrees = Vector3(0, -108.435, 0)
+
+[node name="Trecho_79_ligacao_aurora_centro" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(288, 0.08, -408)
+scale = Vector3(586.315, 0.16, 20)
+rotation_degrees = Vector3(0, -145.008, 0)
+
+[node name="Trecho_80_acesso_cidade_do_sol" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-3624, 0.08, 1728)
+scale = Vector3(442.938, 0.16, 18)
+rotation_degrees = Vector3(0, -12.529, 0)
+
+[node name="Trecho_81_acesso_cidade_do_sol" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-3192, 0.08, 1896)
+scale = Vector3(494.59, 0.16, 18)
+rotation_degrees = Vector3(0, -29.055, 0)
+
+[node name="Trecho_82_acesso_cidade_do_sol" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-2736, 0.08, 2208)
+scale = Vector3(615.1, 0.16, 18)
+rotation_degrees = Vector3(0, -38.66, 0)
+
+[node name="Trecho_83_acesso_cidade_do_sol" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-2352, 0.08, 2616)
+scale = Vector3(519.599, 0.16, 18)
+rotation_degrees = Vector3(0, -56.31, 0)
+
+[node name="Trecho_84_acesso_cidade_do_sol" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-2280, 0.08, 3048)
+scale = Vector3(455.768, 0.16, 18)
+rotation_degrees = Vector3(0, -108.435, 0)
+
+[node name="Trecho_85_acesso_cidade_do_sol" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(-2544, 0.08, 3432)
+scale = Vector3(510.647, 0.16, 18)
+rotation_degrees = Vector3(0, -138.814, 0)
+
+[node name="Trecho_86_estrada_rural_leste" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(912, 0.08, 1008)
+scale = Vector3(480.4, 0.16, 16)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Trecho_87_estrada_rural_leste" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(1392, 0.08, 912)
+scale = Vector3(517.376, 0.16, 16)
+rotation_degrees = Vector3(0, 21.801, 0)
+
+[node name="Trecho_88_estrada_rural_leste" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(1872, 0.08, 744)
+scale = Vector3(501.535, 0.16, 16)
+rotation_degrees = Vector3(0, 16.699, 0)
+
+[node name="Trecho_89_estrada_rural_leste" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(2352, 0.08, 696)
+scale = Vector3(482.794, 0.16, 16)
+rotation_degrees = Vector3(0, -5.711, 0)
+
+[node name="Trecho_90_estrada_rural_leste" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(2856, 0.08, 864)
+scale = Vector3(601.838, 0.16, 16)
+rotation_degrees = Vector3(0, -28.61, 0)
+
+[node name="Trecho_91_estrada_rural_leste" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(3288, 0.08, 1224)
+scale = Vector3(547.684, 0.16, 16)
+rotation_degrees = Vector3(0, -52.125, 0)
+
+[node name="Trecho_92_estrada_rural_leste" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(3360, 0.08, 1704)
+scale = Vector3(562.226, 0.16, 16)
+rotation_degrees = Vector3(0, -109.983, 0)
+
+[node name="Trecho_93_estrada_rural_leste" type="MeshInstance3D" parent="Rodovias_Regionais"]
+mesh = SubResource("WorldBox")
+material_override = SubResource("HighwayAsphalt")
+position = Vector3(3144, 0.08, 2064)
+scale = Vector3(307.75, 0.16, 16)
+rotation_degrees = Vector3(0, -141.34, 0)
 
 [node name="Luz_Mapa" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-58, -28, 0)

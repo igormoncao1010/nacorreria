@@ -1,4 +1,5 @@
 import {CITY_HUBS} from './regions.js';
+import {interiorRoadNetwork} from './interior.js';
 
 const BLOCK=60;
 // The authored points use the same 16x16 reference grid as the actual world.
@@ -16,6 +17,24 @@ export const REGIONAL_HIGHWAYS=[
   line('acesso-cidade-do-sol',9,[[0,11.5],[.9,11.7],[1.8,12.2],[2.8,13],[3.4,13.9],[3.1,14.8],[2.3,15.5]]),
   line('estrada-rural-leste',8,[[9.4,10.1],[10.4,10.1],[11.4,9.7],[12.4,9.4],[13.4,9.5],[14.5,10.1],[15.2,11],[14.8,12.1],[14.3,12.5]])
 ];
+const project=(p,a,b)=>{const dx=b.x-a.x,dz=b.z-a.z,length=dx*dx+dz*dz,t=length?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/length)):0;return{x:a.x+dx*t,z:a.z+dz*t}};
+const nearestPair=(a,b)=>{
+  const rx=a.b.x-a.a.x,rz=a.b.z-a.a.z,sx=b.b.x-b.a.x,sz=b.b.z-b.a.z,den=rx*sz-rz*sx,qx=b.a.x-a.a.x,qz=b.a.z-a.a.z;
+  if(Math.abs(den)>.001){const t=(qx*sz-qz*sx)/den,u=(qx*rz-qz*rx)/den;if(t>=0&&t<=1&&u>=0&&u<=1){const point={x:a.a.x+t*rx,z:a.a.z+t*rz};return{a:point,b:point,distance:0}}}
+  const pairs=[[a.a,project(a.a,b.a,b.b)],[a.b,project(a.b,b.a,b.b)],[project(b.a,a.a,a.b),b.a],[project(b.b,a.a,a.b),b.b]];
+  return pairs.reduce((best,[pa,pb])=>{const distance=Math.hypot(pa.x-pb.x,pa.z-pb.z);return distance<best.distance?{a:pa,b:pb,distance}:best},{distance:Infinity});
+};
+const authoredHighways=[...REGIONAL_HIGHWAYS];
+// Join each city's local street grid to the nearest regional highway so the
+// avenues have a drivable, visible transition into the intercity network.
+for(const hub of CITY_HUBS){
+  const network=interiorRoadNetwork('primavera',hub.x,hub.z);if(!network)continue;
+  const citySegments=network.roads.flatMap(road=>road.points.slice(1).map((point,index)=>({a:road.points[index],b:point})));
+  const highwaySegments=authoredHighways.flatMap(road=>road.points.slice(1).map((point,index)=>({a:road.points[index],b:point})));
+  let best={distance:Infinity};
+  for(const city of citySegments)for(const highway of highwaySegments){const pair=nearestPair(city,highway);if(pair.distance<best.distance)best=pair}
+  if(best.distance>2&&best.distance<100)REGIONAL_HIGHWAYS.push({id:`acesso-${hub.id}`,width:8,points:[best.a,best.b]});
+}
 const segments=[];
 for(const road of REGIONAL_HIGHWAYS)for(let i=1;i<road.points.length;i++){
   const a=road.points[i-1],b=road.points[i],length=Math.hypot(b.x-a.x,b.z-a.z),parts=Math.ceil(length/45);
