@@ -1,0 +1,443 @@
+[gd_scene load_steps=41 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_grass"]
+albedo_color = Color(0.32, 0.55, 0.25, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_yard"]
+albedo_color = Color(0.72, 0.69, 0.58, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_asphalt"]
+albedo_color = Color(0.24, 0.26, 0.28, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_avenue"]
+albedo_color = Color(0.27, 0.29, 0.3, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_sidewalk"]
+albedo_color = Color(0.75, 0.75, 0.7, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_zebra"]
+albedo_color = Color(0.94, 0.93, 0.86, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_park"]
+albedo_color = Color(0.28, 0.53, 0.26, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_trunk"]
+albedo_color = Color(0.31, 0.2, 0.12, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_leaf"]
+albedo_color = Color(0.23, 0.46, 0.2, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_leafLight"]
+albedo_color = Color(0.38, 0.61, 0.25, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_houseA"]
+albedo_color = Color(0.84, 0.73, 0.56, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_houseB"]
+albedo_color = Color(0.78, 0.63, 0.48, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_houseC"]
+albedo_color = Color(0.84, 0.79, 0.67, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_houseD"]
+albedo_color = Color(0.67, 0.75, 0.67, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_houseE"]
+albedo_color = Color(0.84, 0.66, 0.53, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_roofA"]
+albedo_color = Color(0.57, 0.25, 0.18, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_roofB"]
+albedo_color = Color(0.68, 0.33, 0.22, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_roofC"]
+albedo_color = Color(0.49, 0.25, 0.21, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_roofD"]
+albedo_color = Color(0.73, 0.42, 0.27, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_towerA"]
+albedo_color = Color(0.72, 0.72, 0.67, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_towerB"]
+albedo_color = Color(0.77, 0.68, 0.58, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_towerC"]
+albedo_color = Color(0.6, 0.7, 0.68, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_towerD"]
+albedo_color = Color(0.73, 0.62, 0.55, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_towerE"]
+albedo_color = Color(0.65, 0.68, 0.7, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_glass"]
+albedo_color = Color(0.19, 0.34, 0.39, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_trim"]
+albedo_color = Color(0.83, 0.78, 0.65, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_door"]
+albedo_color = Color(0.35, 0.24, 0.17, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_sign"]
+albedo_color = Color(0.12, 0.4, 0.34, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_white"]
+albedo_color = Color(0.92, 0.91, 0.84, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_hospital"]
+albedo_color = Color(0.9, 0.91, 0.86, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_red"]
+albedo_color = Color(0.8, 0.1, 0.09, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_school"]
+albedo_color = Color(0.77, 0.62, 0.38, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_industrial"]
+albedo_color = Color(0.43, 0.49, 0.49, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_field"]
+albedo_color = Color(0.18, 0.47, 0.23, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_signal"]
+albedo_color = Color(0.12, 0.13, 0.13, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_signalRed"]
+albedo_color = Color(0.77, 0.08, 0.06, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_signalYellow"]
+albedo_color = Color(0.89, 0.59, 0.09, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_signalGreen"]
+albedo_color = Color(0.2, 0.6, 0.2, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_water"]
+albedo_color = Color(0.16, 0.48, 0.61, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxUnit"]
+size = Vector3(1, 1, 1)
+
+
+[node name="Predio_Comercial" type="Node3D"]
+
+[node name="Terreno" type="Node3D" parent="."]
+
+[node name="Ruas" type="Node3D" parent="."]
+
+[node name="Calcadas" type="Node3D" parent="."]
+
+[node name="Faixas" type="Node3D" parent="."]
+
+[node name="Sinalizacao" type="Node3D" parent="."]
+
+[node name="Edificios" type="Node3D" parent="."]
+
+[node name="Pracas" type="Node3D" parent="."]
+
+[node name="Arvores" type="Node3D" parent="."]
+
+[node name="Casas" type="Node3D" parent="Edificios"]
+
+[node name="Predios" type="Node3D" parent="Edificios"]
+
+[node name="PontosDeInteresse" type="Node3D" parent="Edificios"]
+
+[node name="Predio_Comercial" type="Node3D" parent="Edificios/Predios"]
+position = Vector3(0, 0, 0)
+
+[node name="Calcada_da_entrada" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_yard")
+position = Vector3(0, 0.12, 0)
+scale = Vector3(15.6, 0.24, 15.6)
+
+[node name="Estrutura" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_towerA")
+position = Vector3(0, 11.325, 0)
+scale = Vector3(14, 22.05, 14)
+
+[node name="Coroamento" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_trim")
+position = Vector3(0, 22.35, 0)
+scale = Vector3(14.35, 0.36, 14.35)
+
+[node name="Janela_frontal_0_-0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(-4.06, 1, -7.11)
+scale = Vector3(2.66, 1.62, 0.16)
+
+[node name="Janela_lateral_0_-0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(7.11, 1, -4.06)
+scale = Vector3(0.16, 1.62, 2.52)
+
+[node name="Janela_frontal_0_0" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(0, 1, -7.11)
+scale = Vector3(2.66, 1.62, 0.16)
+
+[node name="Janela_lateral_0_0" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(7.11, 1, 0)
+scale = Vector3(0.16, 1.62, 2.52)
+
+[node name="Janela_frontal_0_0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(4.06, 1, -7.11)
+scale = Vector3(2.66, 1.62, 0.16)
+
+[node name="Janela_lateral_0_0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(7.11, 1, 4.06)
+scale = Vector3(0.16, 1.62, 2.52)
+
+[node name="Janela_frontal_1_-0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(-4.06, 4.15, -7.11)
+scale = Vector3(2.66, 1.62, 0.16)
+
+[node name="Janela_lateral_1_-0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(7.11, 4.15, -4.06)
+scale = Vector3(0.16, 1.62, 2.52)
+
+[node name="Janela_frontal_1_0" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(0, 4.15, -7.11)
+scale = Vector3(2.66, 1.62, 0.16)
+
+[node name="Janela_lateral_1_0" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(7.11, 4.15, 0)
+scale = Vector3(0.16, 1.62, 2.52)
+
+[node name="Janela_frontal_1_0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(4.06, 4.15, -7.11)
+scale = Vector3(2.66, 1.62, 0.16)
+
+[node name="Janela_lateral_1_0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(7.11, 4.15, 4.06)
+scale = Vector3(0.16, 1.62, 2.52)
+
+[node name="Janela_frontal_2_-0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(-4.06, 7.3, -7.11)
+scale = Vector3(2.66, 1.62, 0.16)
+
+[node name="Janela_lateral_2_-0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(7.11, 7.3, -4.06)
+scale = Vector3(0.16, 1.62, 2.52)
+
+[node name="Janela_frontal_2_0" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(0, 7.3, -7.11)
+scale = Vector3(2.66, 1.62, 0.16)
+
+[node name="Janela_lateral_2_0" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(7.11, 7.3, 0)
+scale = Vector3(0.16, 1.62, 2.52)
+
+[node name="Janela_frontal_2_0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(4.06, 7.3, -7.11)
+scale = Vector3(2.66, 1.62, 0.16)
+
+[node name="Janela_lateral_2_0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(7.11, 7.3, 4.06)
+scale = Vector3(0.16, 1.62, 2.52)
+
+[node name="Janela_frontal_3_-0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(-4.06, 10.45, -7.11)
+scale = Vector3(2.66, 1.62, 0.16)
+
+[node name="Janela_lateral_3_-0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(7.11, 10.45, -4.06)
+scale = Vector3(0.16, 1.62, 2.52)
+
+[node name="Janela_frontal_3_0" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(0, 10.45, -7.11)
+scale = Vector3(2.66, 1.62, 0.16)
+
+[node name="Janela_lateral_3_0" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(7.11, 10.45, 0)
+scale = Vector3(0.16, 1.62, 2.52)
+
+[node name="Janela_frontal_3_0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(4.06, 10.45, -7.11)
+scale = Vector3(2.66, 1.62, 0.16)
+
+[node name="Janela_lateral_3_0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(7.11, 10.45, 4.06)
+scale = Vector3(0.16, 1.62, 2.52)
+
+[node name="Janela_frontal_4_-0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(-4.06, 13.6, -7.11)
+scale = Vector3(2.66, 1.62, 0.16)
+
+[node name="Janela_lateral_4_-0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(7.11, 13.6, -4.06)
+scale = Vector3(0.16, 1.62, 2.52)
+
+[node name="Janela_frontal_4_0" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(0, 13.6, -7.11)
+scale = Vector3(2.66, 1.62, 0.16)
+
+[node name="Janela_lateral_4_0" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(7.11, 13.6, 0)
+scale = Vector3(0.16, 1.62, 2.52)
+
+[node name="Janela_frontal_4_0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(4.06, 13.6, -7.11)
+scale = Vector3(2.66, 1.62, 0.16)
+
+[node name="Janela_lateral_4_0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(7.11, 13.6, 4.06)
+scale = Vector3(0.16, 1.62, 2.52)
+
+[node name="Janela_frontal_5_-0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(-4.06, 16.75, -7.11)
+scale = Vector3(2.66, 1.62, 0.16)
+
+[node name="Janela_lateral_5_-0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(7.11, 16.75, -4.06)
+scale = Vector3(0.16, 1.62, 2.52)
+
+[node name="Janela_frontal_5_0" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(0, 16.75, -7.11)
+scale = Vector3(2.66, 1.62, 0.16)
+
+[node name="Janela_lateral_5_0" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(7.11, 16.75, 0)
+scale = Vector3(0.16, 1.62, 2.52)
+
+[node name="Janela_frontal_5_0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(4.06, 16.75, -7.11)
+scale = Vector3(2.66, 1.62, 0.16)
+
+[node name="Janela_lateral_5_0.29" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_glass")
+position = Vector3(7.11, 16.75, 4.06)
+scale = Vector3(0.16, 1.62, 2.52)
+
+[node name="Entrada" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_door")
+position = Vector3(0, 1.3, -7.13)
+scale = Vector3(2.8, 2.3, 0.18)
+
+[node name="Letreiro" type="MeshInstance3D" parent="Edificios/Predios/Predio_Comercial"]
+mesh = SubResource("BoxUnit")
+material_override = SubResource("Mat_sign")
+position = Vector3(0, 2.6, -7.27)
+scale = Vector3(11, 0.62, 0.18)
+
+[node name="Nome_do_local" type="Label3D" parent="Edificios/Predios/Predio_Comercial"]
+text = "Loja"
+font_size = 11
+position = Vector3(0, 2.45, -7.39)
+rotation_degrees = Vector3(0, 0, 0)
+modulate = Color(1, 0.96, 0.82, 1)
+pixel_size = 0.006
+

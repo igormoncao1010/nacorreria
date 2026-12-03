@@ -1,0 +1,55 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://Prefabs/Casa_Pequena.tscn" id="Casa"]
+[sub_resource type="StandardMaterial3D" id="Mat_Grama"]
+albedo_color = Color(0.32, 0.55, 0.25, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_Asfalto"]
+albedo_color = Color(0.24, 0.26, 0.28, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_Calcada"]
+albedo_color = Color(0.75, 0.75, 0.70, 1)
+[sub_resource type="BoxMesh" id="Unit"]
+size = Vector3(1, 1, 1)
+
+[node name="Quadra_Residencial" type="Node3D"]
+
+[node name="Terreno" type="MeshInstance3D" parent="."]
+mesh = SubResource("Unit")
+material_override = SubResource("Mat_Grama")
+position = Vector3(0, -0.12, 0)
+scale = Vector3(100, 0.24, 100)
+
+[node name="Rua_-1" type="MeshInstance3D" parent="."]
+mesh = SubResource("Unit")
+material_override = SubResource("Mat_Asfalto")
+position = Vector3(0, 0.06, -48)
+scale = Vector3(100, 0.12, 14)
+
+[node name="Calcada_-1" type="MeshInstance3D" parent="."]
+mesh = SubResource("Unit")
+material_override = SubResource("Mat_Calcada")
+position = Vector3(0, 0.16, -39)
+scale = Vector3(100, 0.20, 4)
+
+[node name="Rua_1" type="MeshInstance3D" parent="."]
+mesh = SubResource("Unit")
+material_override = SubResource("Mat_Asfalto")
+position = Vector3(0, 0.06, 48)
+scale = Vector3(100, 0.12, 14)
+
+[node name="Calcada_1" type="MeshInstance3D" parent="."]
+mesh = SubResource("Unit")
+material_override = SubResource("Mat_Calcada")
+position = Vector3(0, 0.16, 39)
+scale = Vector3(100, 0.20, 4)
+
+[node name="Casa_1" parent="." instance=ExtResource("Casa")]
+position = Vector3(-22, 0, -22)
+
+[node name="Casa_2" parent="." instance=ExtResource("Casa")]
+position = Vector3(22, 0, -22)
+
+[node name="Casa_3" parent="." instance=ExtResource("Casa")]
+position = Vector3(-22, 0, 22)
+
+[node name="Casa_4" parent="." instance=ExtResource("Casa")]
+position = Vector3(22, 0, 22)

@@ -1,0 +1,43 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://Cidades/Centro_Novo.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Cidades/Cidade_Aurora.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Cidades/Cidade_de_Cima.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Cidades/Cidade_do_Sol.tscn" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="MapGrass"]
+albedo_color = Color(0.32, 0.55, 0.25, 1)
+roughness = 1
+[sub_resource type="BoxMesh" id="WorldBox"]
+size = Vector3(1, 1, 1)
+
+[node name="Mapa_16x16" type="Node3D"]
+
+[node name="Terreno_16x16" type="MeshInstance3D" parent="."]
+mesh = SubResource("WorldBox")
+material_override = SubResource("MapGrass")
+position = Vector3(0, -0.35, 0)
+scale = Vector3(7680, 0.5, 7680)
+
+[node name="Centro_Novo" parent="." instance=ExtResource("1")]
+position = Vector3(30, 0, 30)
+
+[node name="Cidade_Aurora" parent="." instance=ExtResource("2")]
+position = Vector3(2430, 0, -2850)
+
+[node name="Cidade_de_Cima" parent="." instance=ExtResource("3")]
+position = Vector3(-2610, 0, -2670)
+
+[node name="Cidade_do_Sol" parent="." instance=ExtResource("4")]
+position = Vector3(-2370, 0, 2430)
+
+[node name="Luz_Mapa" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-58, -28, 0)
+light_energy = 1.25
+shadow_enabled = true
+
+[node name="Camera_Mapa" type="Camera3D" parent="."]
+position = Vector3(0, 5900, 0)
+rotation_degrees = Vector3(-90, 0, 0)
+current = true
+fov = 65

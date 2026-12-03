@@ -1,0 +1,39 @@
+{
+  "seed": "primavera",
+  "mapGrid": "16x16",
+  "units": "metres",
+  "cities": [
+    {
+      "city": "Centro Novo",
+      "homes": 200,
+      "buildings": 150,
+      "campuses": 8,
+      "roadSegments": 122,
+      "signals": 37
+    },
+    {
+      "city": "Cidade Aurora",
+      "homes": 0,
+      "buildings": 298,
+      "campuses": 7,
+      "roadSegments": 114,
+      "signals": 28
+    },
+    {
+      "city": "Cidade de Cima",
+      "homes": 66,
+      "buildings": 69,
+      "campuses": 3,
+      "roadSegments": 114,
+      "signals": 28
+    },
+    {
+      "city": "Cidade do Sol",
+      "homes": 109,
+      "buildings": 0,
+      "campuses": 5,
+      "roadSegments": 114,
+      "signals": 28
+    }
+  ]
+}

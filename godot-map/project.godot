@@ -1,0 +1,12 @@
+; Engine configuration file.
+; Editable low-poly map for Na Correria.
+config_version=5
+
+[application]
+config/name="Na Correria - Mapa Editavel"
+run/main_scene="res://Mapa_16x16.tscn"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.56, 0.72, 0.78, 1)
