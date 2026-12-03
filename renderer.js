@@ -276,6 +276,7 @@ function centerStructure(m,lot,worldSeed){
       box(x+side*w*.27,.31,z+d*.2,1.35,1.25,.2,'#52717a');
     }
     box(x,.48,front-.8,2.4,.16,1.35,'#d5c7ad');
+    box(x,.055,z-d/2-3.15,1.25,.08,4.6,'#c9bda4');
     return;
   }
   const tower=lot.radius<150;
@@ -362,12 +363,12 @@ function district(i,j,seed,worldSeed,cityModels) {
     civicCampus(m,landmark,cityModels);
     return elevateCityMesh(m,i,j,worldSeed);
   }
-  if(region===5){
+  if([0,3,4,5].includes(region)){
     for(const lot of centerUrbanLots(worldSeed,i,j))centerStructure(m,lot,worldSeed);
     for(const [x,z] of [[9.5,30],[30,9.5],[50.5,30],[30,50.5]]){
       box(x,.26,z,1.5,.14,1.5,'#8e9373');beam([x,.4,z],[x,3.5,z],.22,'#876c52');oval(x,4.1,z,1.12,1.65,1.12,'#578c66');oval(x+.35,4.8,z+.2,.85,1.05,.85,'#78a76c');
     }
-    if(i===0&&j===0)signText(m,'CENTRO NOVO',[30,2.3,8.1],[1,0]);
+    if(i===cityHub.x&&j===cityHub.z)signText(m,cityHub.name.toUpperCase(),[30,2.3,8.1],[1,0]);
     return elevateCityMesh(m,i,j,worldSeed);
   }
   for(let iz=0;iz<2;iz++) for(let ix=0;ix<2;ix++) {
