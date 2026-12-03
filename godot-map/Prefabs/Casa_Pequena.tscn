@@ -1,4 +1,6 @@
-[gd_scene load_steps=41 format=3]
+[gd_scene load_steps=42 format=3]
+
+[ext_resource type="PackedScene" path="res://Models/house_01.glb" id="Asset_house_01"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_grass"]
 albedo_color = Color(0.32, 0.55, 0.25, 1)
@@ -159,7 +161,6 @@ roughness = 0.92
 [sub_resource type="BoxMesh" id="BoxUnit"]
 size = Vector3(1, 1, 1)
 
-
 [node name="Casa_Pequena" type="Node3D"]
 
 [node name="Terreno" type="Node3D" parent="."]
@@ -186,86 +187,7 @@ size = Vector3(1, 1, 1)
 
 [node name="PontosDeInteresse" type="Node3D" parent="Edificios"]
 
-[node name="Casa_Pequena" type="Node3D" parent="Edificios/Casas"]
-position = Vector3(0, 0, 0)
-
-[node name="Jardim_e_base" type="MeshInstance3D" parent="Edificios/Casas/Casa_Pequena"]
-mesh = SubResource("BoxUnit")
-material_override = SubResource("Mat_yard")
-position = Vector3(0, 0.11, 0)
-scale = Vector3(13.3, 0.22, 13.3)
-
-[node name="Corpo" type="MeshInstance3D" parent="Edificios/Casas/Casa_Pequena"]
-mesh = SubResource("BoxUnit")
-material_override = SubResource("Mat_houseA")
-position = Vector3(0, 2.48, 0)
-scale = Vector3(12, 4.4, 12)
-
-[node name="Telhado_frente" type="MeshInstance3D" parent="Edificios/Casas/Casa_Pequena"]
-mesh = SubResource("BoxUnit")
-material_override = SubResource("Mat_roofA")
-position = Vector3(0, 5.16, -2.16)
-scale = Vector3(12.65, 0.3, 8.28)
-rotation_degrees = Vector3(-34, 0, 0)
-
-[node name="Telhado_fundo" type="MeshInstance3D" parent="Edificios/Casas/Casa_Pequena"]
-mesh = SubResource("BoxUnit")
-material_override = SubResource("Mat_roofA")
-position = Vector3(0, 5.16, 2.16)
-scale = Vector3(12.65, 0.3, 8.28)
-rotation_degrees = Vector3(34, 0, 0)
-
-[node name="Porta" type="MeshInstance3D" parent="Edificios/Casas/Casa_Pequena"]
-mesh = SubResource("BoxUnit")
-material_override = SubResource("Mat_door")
-position = Vector3(0, 1.25, -6.12)
-scale = Vector3(1, 2.25, 0.18)
-
-[node name="Janela_frontal_-1" type="MeshInstance3D" parent="Edificios/Casas/Casa_Pequena"]
-mesh = SubResource("BoxUnit")
-material_override = SubResource("Mat_glass")
-position = Vector3(-3.24, 1.8, -6.13)
-scale = Vector3(1.45, 1.25, 0.18)
-
-[node name="Moldura_-1" type="MeshInstance3D" parent="Edificios/Casas/Casa_Pequena"]
-mesh = SubResource("BoxUnit")
-material_override = SubResource("Mat_trim")
-position = Vector3(-3.24, 1.8, -6.23)
-scale = Vector3(1.57, 0.12, 0.06)
-
-[node name="Janela_lateral_-1" type="MeshInstance3D" parent="Edificios/Casas/Casa_Pequena"]
-mesh = SubResource("BoxUnit")
-material_override = SubResource("Mat_glass")
-position = Vector3(-6.11, 1.8, 0)
-scale = Vector3(0.18, 1.25, 1.45)
-
-[node name="Janela_frontal_1" type="MeshInstance3D" parent="Edificios/Casas/Casa_Pequena"]
-mesh = SubResource("BoxUnit")
-material_override = SubResource("Mat_glass")
-position = Vector3(3.24, 1.8, -6.13)
-scale = Vector3(1.45, 1.25, 0.18)
-
-[node name="Moldura_1" type="MeshInstance3D" parent="Edificios/Casas/Casa_Pequena"]
-mesh = SubResource("BoxUnit")
-material_override = SubResource("Mat_trim")
-position = Vector3(3.24, 1.8, -6.23)
-scale = Vector3(1.57, 0.12, 0.06)
-
-[node name="Janela_lateral_1" type="MeshInstance3D" parent="Edificios/Casas/Casa_Pequena"]
-mesh = SubResource("BoxUnit")
-material_override = SubResource("Mat_glass")
-position = Vector3(6.11, 1.8, 0)
-scale = Vector3(0.18, 1.25, 1.45)
-
-[node name="Degrau" type="MeshInstance3D" parent="Edificios/Casas/Casa_Pequena"]
-mesh = SubResource("BoxUnit")
-material_override = SubResource("Mat_sidewalk")
-position = Vector3(0, 0.24, -6.68)
-scale = Vector3(2.2, 0.16, 1.25)
-
-[node name="Caminho_para_rua" type="MeshInstance3D" parent="Edificios/Casas/Casa_Pequena"]
-mesh = SubResource("BoxUnit")
-material_override = SubResource("Mat_sidewalk")
-position = Vector3(0, 0.08, -9)
-scale = Vector3(1.25, 0.1, 4.6)
-
+[node name="Casa_Pequena" parent="Edificios/Casas" instance=ExtResource("Asset_house_01")]
+position = Vector3(0, 0.03, 0)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.48, 0.48, 0.48)

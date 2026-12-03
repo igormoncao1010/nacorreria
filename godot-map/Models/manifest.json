@@ -1,0 +1,914 @@
+{
+  "house_01": {
+    "file": "house_01.glb",
+    "width": 25.0,
+    "height": 7.6446,
+    "depth": 15.0
+  },
+  "house_02": {
+    "file": "house_02.glb",
+    "width": 15.0,
+    "height": 6.9187,
+    "depth": 15.0
+  },
+  "house_03": {
+    "file": "house_03.glb",
+    "width": 20.0,
+    "height": 6.7374,
+    "depth": 15.0
+  },
+  "house_04": {
+    "file": "house_04.glb",
+    "width": 15.0,
+    "height": 6.988,
+    "depth": 15.0
+  },
+  "house_05": {
+    "file": "house_05.glb",
+    "width": 15.0,
+    "height": 11.1291,
+    "depth": 15.0
+  },
+  "house_06": {
+    "file": "house_06.glb",
+    "width": 20.0,
+    "height": 8.6586,
+    "depth": 15.0
+  },
+  "house_07": {
+    "file": "house_07.glb",
+    "width": 25.0,
+    "height": 8.2118,
+    "depth": 15.0
+  },
+  "house_08": {
+    "file": "house_08.glb",
+    "width": 20.0,
+    "height": 8.6417,
+    "depth": 15.0
+  },
+  "house_09": {
+    "file": "house_09.glb",
+    "width": 20.0,
+    "height": 8.5766,
+    "depth": 15.0
+  },
+  "house_10": {
+    "file": "house_10.glb",
+    "width": 20.0,
+    "height": 8.4108,
+    "depth": 15.0
+  },
+  "highlivingbuilding_a": {
+    "file": "highlivingbuilding_a.glb",
+    "width": 25.0,
+    "height": 31.4091,
+    "depth": 20.0
+  },
+  "highlivingbuilding_b": {
+    "file": "highlivingbuilding_b.glb",
+    "width": 25.0,
+    "height": 25.6202,
+    "depth": 20.0
+  },
+  "highlivingbuilding_c": {
+    "file": "highlivingbuilding_c.glb",
+    "width": 25.0,
+    "height": 31.3979,
+    "depth": 40.0
+  },
+  "highlivingbuilding_d": {
+    "file": "highlivingbuilding_d.glb",
+    "width": 15.0,
+    "height": 24.1825,
+    "depth": 30.0
+  },
+  "hospital_a": {
+    "file": "hospital_a.glb",
+    "width": 50.0,
+    "height": 16.0505,
+    "depth": 25.0
+  },
+  "school_a": {
+    "file": "school_a.glb",
+    "width": 40.0,
+    "height": 13.9772,
+    "depth": 30.0
+  },
+  "government_a": {
+    "file": "government_a.glb",
+    "width": 35.0,
+    "height": 12.3242,
+    "depth": 20.0
+  },
+  "bank": {
+    "file": "bank.glb",
+    "width": 15.0,
+    "height": 18.0224,
+    "depth": 15.0
+  },
+  "postoffice": {
+    "file": "postoffice.glb",
+    "width": 15.0,
+    "height": 14.8636,
+    "depth": 15.0
+  },
+  "policestation": {
+    "file": "policestation.glb",
+    "width": 15.0,
+    "height": 13.8339,
+    "depth": 15.0
+  },
+  "restaurant": {
+    "file": "restaurant.glb",
+    "width": 15.0,
+    "height": 17.085,
+    "depth": 15.0
+  },
+  "gasstation_a": {
+    "file": "gasstation_a.glb",
+    "width": 50.0,
+    "height": 7.3129,
+    "depth": 30.0
+  },
+  "gasstation_b": {
+    "file": "gasstation_b.glb",
+    "width": 29.9576,
+    "height": 7.7484,
+    "depth": 30.0
+  },
+  "factorybuilding_a": {
+    "file": "factorybuilding_a.glb",
+    "width": 26.3364,
+    "height": 21.5328,
+    "depth": 28.4485
+  },
+  "factorybuilding_b": {
+    "file": "factorybuilding_b.glb",
+    "width": 34.6911,
+    "height": 22.7287,
+    "depth": 29.2283
+  },
+  "factorybuilding_c": {
+    "file": "factorybuilding_c.glb",
+    "width": 25.0455,
+    "height": 22.8605,
+    "depth": 27.717
+  },
+  "farmbuilding_05": {
+    "file": "farmbuilding_05.glb",
+    "width": 14.8436,
+    "height": 7.512,
+    "depth": 16.7
+  },
+  "farmbuilding_08": {
+    "file": "farmbuilding_08.glb",
+    "width": 12.7816,
+    "height": 8.5754,
+    "depth": 15.0265
+  },
+  "cheesemarket": {
+    "file": "cheesemarket.glb",
+    "width": 4.8844,
+    "height": 5.0569,
+    "depth": 4.511
+  },
+  "supermarket_a": {
+    "file": "supermarket_a.glb",
+    "width": 35.0,
+    "height": 9.9317,
+    "depth": 20.0
+  },
+  "supermarket_b": {
+    "file": "supermarket_b.glb",
+    "width": 25.0,
+    "height": 7.3385,
+    "depth": 20.0
+  },
+  "nationalstadium": {
+    "file": "nationalstadium.glb",
+    "width": 110.0,
+    "height": 22.2005,
+    "depth": 65.0001
+  },
+  "park_a": {
+    "file": "park_a.glb",
+    "width": 40.0,
+    "height": 3.9182,
+    "depth": 20.0
+  },
+  "park_b": {
+    "file": "park_b.glb",
+    "width": 10.0,
+    "height": 2.516,
+    "depth": 10.0
+  },
+  "park_c": {
+    "file": "park_c.glb",
+    "width": 10.0,
+    "height": 2.516,
+    "depth": 10.0
+  },
+  "park_d": {
+    "file": "park_d.glb",
+    "width": 10.0,
+    "height": 3.549,
+    "depth": 10.0
+  },
+  "park_e": {
+    "file": "park_e.glb",
+    "width": 5.0,
+    "height": 2.2501,
+    "depth": 10.0
+  },
+  "park_f": {
+    "file": "park_f.glb",
+    "width": 5.0,
+    "height": 1.9138,
+    "depth": 5.0
+  },
+  "park_g": {
+    "file": "park_g.glb",
+    "width": 5.0,
+    "height": 2.2501,
+    "depth": 5.0
+  },
+  "land.001": {
+    "file": "land_001.glb",
+    "width": 80.0,
+    "height": 0.2,
+    "depth": 105.0
+  },
+  "tree": {
+    "file": "tree.glb",
+    "width": 2.2818,
+    "height": 3.7407,
+    "depth": 2.4743
+  },
+  "tree.001": {
+    "file": "tree_001.glb",
+    "width": 2.8756,
+    "height": 3.9473,
+    "depth": 2.9312
+  },
+  "tree.002": {
+    "file": "tree_002.glb",
+    "width": 5.0409,
+    "height": 6.8811,
+    "depth": 3.5718
+  },
+  "tree.003": {
+    "file": "tree_003.glb",
+    "width": 8.8121,
+    "height": 8.444,
+    "depth": 3.2584
+  },
+  "tree.004": {
+    "file": "tree_004.glb",
+    "width": 4.7999,
+    "height": 7.9227,
+    "depth": 2.6437
+  },
+  "tree.005": {
+    "file": "tree_005.glb",
+    "width": 7.1503,
+    "height": 6.6081,
+    "depth": 4.8284
+  },
+  "tree.006": {
+    "file": "tree_006.glb",
+    "width": 1.9815,
+    "height": 3.1539,
+    "depth": 2.1663
+  },
+  "tree.007": {
+    "file": "tree_007.glb",
+    "width": 1.377,
+    "height": 3.9511,
+    "depth": 1.5355
+  },
+  "tree.008": {
+    "file": "tree_008.glb",
+    "width": 2.2198,
+    "height": 4.6206,
+    "depth": 2.1269
+  },
+  "tree.009": {
+    "file": "tree_009.glb",
+    "width": 4.0456,
+    "height": 9.2261,
+    "depth": 3.6508
+  },
+  "tree.010": {
+    "file": "tree_010.glb",
+    "width": 2.4691,
+    "height": 5.1828,
+    "depth": 2.4692
+  },
+  "tree.011": {
+    "file": "tree_011.glb",
+    "width": 2.5217,
+    "height": 5.4538,
+    "depth": 2.4036
+  },
+  "tree.012": {
+    "file": "tree_012.glb",
+    "width": 5.2597,
+    "height": 7.9749,
+    "depth": 3.3947
+  },
+  "tree.013": {
+    "file": "tree_013.glb",
+    "width": 3.8067,
+    "height": 6.2244,
+    "depth": 2.5724
+  },
+  "tree.014": {
+    "file": "tree_014.glb",
+    "width": 4.7403,
+    "height": 4.8066,
+    "depth": 4.1931
+  },
+  "tree.015": {
+    "file": "tree_015.glb",
+    "width": 2.5421,
+    "height": 6.3292,
+    "depth": 1.8084
+  },
+  "tree.016": {
+    "file": "tree_016.glb",
+    "width": 2.4464,
+    "height": 4.5644,
+    "depth": 2.2866
+  },
+  "tree.017": {
+    "file": "tree_017.glb",
+    "width": 2.6514,
+    "height": 5.4279,
+    "depth": 2.5216
+  },
+  "tree.018": {
+    "file": "tree_018.glb",
+    "width": 1.8643,
+    "height": 3.758,
+    "depth": 1.6426
+  },
+  "tree.019": {
+    "file": "tree_019.glb",
+    "width": 3.8928,
+    "height": 4.3273,
+    "depth": 3.5293
+  },
+  "plant": {
+    "file": "plant.glb",
+    "width": 0.8299,
+    "height": 0.6087,
+    "depth": 0.9389
+  },
+  "plant.001": {
+    "file": "plant_001.glb",
+    "width": 0.9564,
+    "height": 0.7122,
+    "depth": 0.9903
+  },
+  "plant.002": {
+    "file": "plant_002.glb",
+    "width": 0.9564,
+    "height": 0.5465,
+    "depth": 0.9848
+  },
+  "plant.003": {
+    "file": "plant_003.glb",
+    "width": 0.4535,
+    "height": 0.6107,
+    "depth": 0.4498
+  },
+  "plant.004": {
+    "file": "plant_004.glb",
+    "width": 0.615,
+    "height": 0.6485,
+    "depth": 0.4564
+  },
+  "plant.005": {
+    "file": "plant_005.glb",
+    "width": 0.4535,
+    "height": 0.693,
+    "depth": 0.4498
+  },
+  "plant.006": {
+    "file": "plant_006.glb",
+    "width": 0.5778,
+    "height": 0.87,
+    "depth": 0.634
+  },
+  "plant.007": {
+    "file": "plant_007.glb",
+    "width": 0.4633,
+    "height": 0.7376,
+    "depth": 0.465
+  },
+  "plant.008": {
+    "file": "plant_008.glb",
+    "width": 0.7686,
+    "height": 0.9755,
+    "depth": 0.7723
+  },
+  "plant.009": {
+    "file": "plant_009.glb",
+    "width": 0.531,
+    "height": 0.7399,
+    "depth": 0.5244
+  },
+  "plant.010": {
+    "file": "plant_010.glb",
+    "width": 0.7696,
+    "height": 0.9755,
+    "depth": 0.7652
+  },
+  "plant.011": {
+    "file": "plant_011.glb",
+    "width": 0.7417,
+    "height": 0.341,
+    "depth": 0.7057
+  },
+  "plant.012": {
+    "file": "plant_012.glb",
+    "width": 0.6579,
+    "height": 0.3416,
+    "depth": 0.6374
+  },
+  "plant.013": {
+    "file": "plant_013.glb",
+    "width": 0.8858,
+    "height": 0.7317,
+    "depth": 0.7542
+  },
+  "plant.014": {
+    "file": "plant_014.glb",
+    "width": 0.8027,
+    "height": 0.7188,
+    "depth": 0.78
+  },
+  "plant.015": {
+    "file": "plant_015.glb",
+    "width": 0.4254,
+    "height": 0.5893,
+    "depth": 0.4557
+  },
+  "plant.016": {
+    "file": "plant_016.glb",
+    "width": 0.4522,
+    "height": 0.5893,
+    "depth": 0.4337
+  },
+  "plant.017": {
+    "file": "plant_017.glb",
+    "width": 0.5903,
+    "height": 0.4803,
+    "depth": 0.6112
+  },
+  "plant.018": {
+    "file": "plant_018.glb",
+    "width": 0.5661,
+    "height": 0.4803,
+    "depth": 0.6799
+  },
+  "plant.019": {
+    "file": "plant_019.glb",
+    "width": 0.525,
+    "height": 0.3975,
+    "depth": 0.6876
+  },
+  "grass001": {
+    "file": "grass001.glb",
+    "width": 0.1282,
+    "height": 0.2479,
+    "depth": 0.1971
+  },
+  "grass002": {
+    "file": "grass002.glb",
+    "width": 0.2311,
+    "height": 0.2791,
+    "depth": 0.1613
+  },
+  "grass003": {
+    "file": "grass003.glb",
+    "width": 0.1897,
+    "height": 0.2479,
+    "depth": 0.2072
+  },
+  "grass004": {
+    "file": "grass004.glb",
+    "width": 0.1007,
+    "height": 0.1998,
+    "depth": 0.0803
+  },
+  "grass005": {
+    "file": "grass005.glb",
+    "width": 0.1178,
+    "height": 0.223,
+    "depth": 0.114
+  },
+  "grass006": {
+    "file": "grass006.glb",
+    "width": 0.1163,
+    "height": 0.1998,
+    "depth": 0.1041
+  },
+  "grass007": {
+    "file": "grass007.glb",
+    "width": 0.1054,
+    "height": 0.1998,
+    "depth": 0.1152
+  },
+  "grass008": {
+    "file": "grass008.glb",
+    "width": 0.0675,
+    "height": 0.1568,
+    "depth": 0.0538
+  },
+  "grass009": {
+    "file": "grass009.glb",
+    "width": 0.0881,
+    "height": 0.1934,
+    "depth": 0.0912
+  },
+  "grass010": {
+    "file": "grass010.glb",
+    "width": 0.0899,
+    "height": 0.1825,
+    "depth": 0.0822
+  },
+  "grass011": {
+    "file": "grass011.glb",
+    "width": 0.0497,
+    "height": 0.1568,
+    "depth": 0.0666
+  },
+  "grass012": {
+    "file": "grass012.glb",
+    "width": 0.0806,
+    "height": 0.178,
+    "depth": 0.0861
+  },
+  "grass013": {
+    "file": "grass013.glb",
+    "width": 0.2565,
+    "height": 0.3175,
+    "depth": 0.1762
+  },
+  "grass014": {
+    "file": "grass014.glb",
+    "width": 0.2384,
+    "height": 0.3574,
+    "depth": 0.3032
+  },
+  "grass015": {
+    "file": "grass015.glb",
+    "width": 0.2545,
+    "height": 0.3175,
+    "depth": 0.2561
+  },
+  "grass016": {
+    "file": "grass016.glb",
+    "width": 0.1161,
+    "height": 0.2558,
+    "depth": 0.1392
+  },
+  "grass017": {
+    "file": "grass017.glb",
+    "width": 0.1298,
+    "height": 0.2856,
+    "depth": 0.1447
+  },
+  "grass018": {
+    "file": "grass018.glb",
+    "width": 0.1357,
+    "height": 0.2558,
+    "depth": 0.145
+  },
+  "grass019": {
+    "file": "grass019.glb",
+    "width": 0.1413,
+    "height": 0.2558,
+    "depth": 0.1365
+  },
+  "grass020": {
+    "file": "grass020.glb",
+    "width": 0.0778,
+    "height": 0.2007,
+    "depth": 0.0933
+  },
+  "grass021": {
+    "file": "grass021.glb",
+    "width": 0.1081,
+    "height": 0.2477,
+    "depth": 0.1117
+  },
+  "grass022": {
+    "file": "grass022.glb",
+    "width": 0.1065,
+    "height": 0.2338,
+    "depth": 0.1103
+  },
+  "grass023": {
+    "file": "grass023.glb",
+    "width": 0.0898,
+    "height": 0.2007,
+    "depth": 0.0736
+  },
+  "grass024": {
+    "file": "grass024.glb",
+    "width": 0.1039,
+    "height": 0.2279,
+    "depth": 0.1037
+  },
+  "road_a_01": {
+    "file": "road_a_01.glb",
+    "width": 12.0,
+    "height": 0.1126,
+    "depth": 5.0
+  },
+  "road_a_02": {
+    "file": "road_a_02.glb",
+    "width": 12.0,
+    "height": 0.1126,
+    "depth": 10.0
+  },
+  "road_a_03": {
+    "file": "road_a_03.glb",
+    "width": 12.0,
+    "height": 0.1126,
+    "depth": 10.0
+  },
+  "road_a_04": {
+    "file": "road_a_04.glb",
+    "width": 12.0,
+    "height": 0.1126,
+    "depth": 10.0
+  },
+  "road_a_05": {
+    "file": "road_a_05.glb",
+    "width": 12.0,
+    "height": 0.1126,
+    "depth": 10.0
+  },
+  "road_a_06": {
+    "file": "road_a_06.glb",
+    "width": 12.0,
+    "height": 0.1126,
+    "depth": 10.0
+  },
+  "road_a_07": {
+    "file": "road_a_07.glb",
+    "width": 17.0,
+    "height": 0.1153,
+    "depth": 10.0
+  },
+  "road_a_08": {
+    "file": "road_a_08.glb",
+    "width": 17.0,
+    "height": 0.1153,
+    "depth": 10.0
+  },
+  "road_a_09": {
+    "file": "road_a_09.glb",
+    "width": 17.0,
+    "height": 0.1153,
+    "depth": 10.0
+  },
+  "road_a_10": {
+    "file": "road_a_10.glb",
+    "width": 15.0,
+    "height": 0.1126,
+    "depth": 20.0
+  },
+  "road_a_11": {
+    "file": "road_a_11.glb",
+    "width": 12.0,
+    "height": 0.1126,
+    "depth": 12.0
+  },
+  "road_a_12": {
+    "file": "road_a_12.glb",
+    "width": 12.0,
+    "height": 0.1126,
+    "depth": 12.0
+  },
+  "road_a_13": {
+    "file": "road_a_13.glb",
+    "width": 12.0,
+    "height": 0.1126,
+    "depth": 12.0
+  },
+  "road_b_01": {
+    "file": "road_b_01.glb",
+    "width": 21.0,
+    "height": 1.3848,
+    "depth": 5.0
+  },
+  "road_b_02": {
+    "file": "road_b_02.glb",
+    "width": 21.0,
+    "height": 1.3848,
+    "depth": 5.0
+  },
+  "road_b_03": {
+    "file": "road_b_03.glb",
+    "width": 21.0,
+    "height": 0.3867,
+    "depth": 5.0
+  },
+  "road_b_04": {
+    "file": "road_b_04.glb",
+    "width": 21.0,
+    "height": 1.3848,
+    "depth": 10.0
+  },
+  "road_b_05": {
+    "file": "road_b_05.glb",
+    "width": 21.0,
+    "height": 1.3848,
+    "depth": 10.0
+  },
+  "road_b_06": {
+    "file": "road_b_06.glb",
+    "width": 21.0,
+    "height": 0.3867,
+    "depth": 10.0
+  },
+  "road_b_07": {
+    "file": "road_b_07.glb",
+    "width": 21.0,
+    "height": 1.3848,
+    "depth": 10.0
+  },
+  "road_b_08": {
+    "file": "road_b_08.glb",
+    "width": 21.0,
+    "height": 1.3848,
+    "depth": 10.0
+  },
+  "road_b_09": {
+    "file": "road_b_09.glb",
+    "width": 21.0,
+    "height": 0.3867,
+    "depth": 10.0
+  },
+  "road_b_10": {
+    "file": "road_b_10.glb",
+    "width": 21.0,
+    "height": 1.3848,
+    "depth": 10.0
+  },
+  "road_b_11": {
+    "file": "road_b_11.glb",
+    "width": 21.0,
+    "height": 1.3848,
+    "depth": 10.0
+  },
+  "road_b_12": {
+    "file": "road_b_12.glb",
+    "width": 21.0,
+    "height": 0.3867,
+    "depth": 10.0
+  },
+  "road_b_13": {
+    "file": "road_b_13.glb",
+    "width": 21.0,
+    "height": 0.1126,
+    "depth": 21.0
+  },
+  "road_b_14": {
+    "file": "road_b_14.glb",
+    "width": 21.0,
+    "height": 0.1126,
+    "depth": 21.0
+  },
+  "road_b_15": {
+    "file": "road_b_15.glb",
+    "width": 21.0,
+    "height": 0.1126,
+    "depth": 21.0
+  },
+  "road_b_16": {
+    "file": "road_b_16.glb",
+    "width": 21.0,
+    "height": 1.3848,
+    "depth": 20.0
+  },
+  "road_b_17": {
+    "file": "road_b_17.glb",
+    "width": 26.0,
+    "height": 1.3848,
+    "depth": 20.0
+  },
+  "road_b_18": {
+    "file": "road_b_18.glb",
+    "width": 24.0,
+    "height": 1.3848,
+    "depth": 20.0
+  },
+  "road_b_19": {
+    "file": "road_b_19.glb",
+    "width": 21.0,
+    "height": 1.3848,
+    "depth": 20.0
+  },
+  "road_b_20": {
+    "file": "road_b_20.glb",
+    "width": 26.0,
+    "height": 1.3848,
+    "depth": 20.0
+  },
+  "road_b_21": {
+    "file": "road_b_21.glb",
+    "width": 24.0,
+    "height": 1.3848,
+    "depth": 20.0
+  },
+  "road_b_22": {
+    "file": "road_b_22.glb",
+    "width": 21.0,
+    "height": 0.3867,
+    "depth": 20.0
+  },
+  "road_b_23": {
+    "file": "road_b_23.glb",
+    "width": 26.0,
+    "height": 0.3867,
+    "depth": 20.0
+  },
+  "road_b_24": {
+    "file": "road_b_24.glb",
+    "width": 24.0,
+    "height": 0.3867,
+    "depth": 20.0
+  },
+  "road_c_01": {
+    "file": "road_c_01.glb",
+    "width": 21.0,
+    "height": 7.2955,
+    "depth": 21.0
+  },
+  "road_c_02": {
+    "file": "road_c_02.glb",
+    "width": 40.0,
+    "height": 8.1854,
+    "depth": 21.0
+  },
+  "road_c_03": {
+    "file": "road_c_03.glb",
+    "width": 21.0,
+    "height": 7.2955,
+    "depth": 40.0
+  },
+  "road_c_04": {
+    "file": "road_c_04.glb",
+    "width": 21.0,
+    "height": 7.2955,
+    "depth": 20.0
+  },
+  "road_c_01.001": {
+    "file": "road_c_01_001.glb",
+    "width": 21.0,
+    "height": 7.2955,
+    "depth": 21.0
+  },
+  "road_c_02.001": {
+    "file": "road_c_02_001.glb",
+    "width": 21.0,
+    "height": 4.1975,
+    "depth": 40.0
+  },
+  "road_c_03.001": {
+    "file": "road_c_03_001.glb",
+    "width": 26.5113,
+    "height": 50.9421,
+    "depth": 100.0
+  },
+  "road_c_03.002": {
+    "file": "road_c_03_002.glb",
+    "width": 40.0,
+    "height": 8.4552,
+    "depth": 21.0
+  },
+  "road_c_04.001": {
+    "file": "road_c_04_001.glb",
+    "width": 21.0,
+    "height": 8.4552,
+    "depth": 20.0
+  },
+  "streetsign_a004_Mesh.001": {
+    "file": "streetsign_a004_Mesh_001.glb",
+    "width": 1.9372,
+    "height": 4.264,
+    "depth": 1.9371
+  },
+  "streetsign_a004_Mesh.002": {
+    "file": "streetsign_a004_Mesh_002.glb",
+    "width": 1.9372,
+    "height": 4.264,
+    "depth": 1.9371
+  }
+}
