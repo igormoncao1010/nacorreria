@@ -2,7 +2,7 @@ import {signalAt, radarAt} from './traffic.js'
 import {regionAt,REGION_NAMES,nearestHub,isWilderness,HUB_RADIUS,HUB_SPACING,CITY_HUBS,WORLD_HALF,landscapeAt,CITY_PLAZAS} from './regions.js'
 import {PLACES,placeAt} from './places.js'
 import {ruralAt,ruralRoadDistance,riverDistance} from './rural.js'
-import {interiorRoadDistance,interiorRoute,interiorRoadNetwork,interiorJunctions,snapToInteriorRoad} from './interior.js'
+import {interiorRoadDistance,interiorRoute,interiorRoadNetwork,interiorJunctions,snapToInteriorRoad,centerUrbanLots} from './interior.js'
 import {regionalHighwayDistance,REGIONAL_HIGHWAYS} from './regional.js'
 const BLOCK = 60
 const HALF_ROAD = 8
@@ -35,6 +35,7 @@ function sceneryAtChunk(seed,i,j){
       if(Math.floor(x/BLOCK)===i&&Math.floor(z/BLOCK)===j)obstacles.push({x,z,r:.65,label:'poste'});
     }
     if(plaza){for(const [dx,dz] of [[18,18],[42,42]])obstacles.push({x:ox+dx,z:oz+dz,r:1.05,label:'árvore'})}
+    else if(region===5){for(const lot of centerUrbanLots(seed,i,j))obstacles.push({x:ox+lot.x,z:oz+lot.z,w:lot.width+1.2,d:lot.depth+1.2,label:lot.kind==='house'?'casa':'prédio'})}
     else for(let iz=0;iz<2;iz++)for(let ix=0;ix<2;ix++){
       const rnd=(a,b)=>seededHash(i*53+a,j*61+b,numericSeed),landmark=placeAt(seed,i,j).toUpperCase();
       if(['HOSPITAL','AEROPORTO','BOMBEIROS','DELEGACIA'].some(name=>landmark.includes(name))){obstacles.push({x:ox+30,z:oz+30,w:40,d:38,label:'prédio'});break}

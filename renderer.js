@@ -88,7 +88,7 @@ import {trafficAt, signalAt, radarAt} from './traffic.js';
 import {regionAt,REGION_NAMES,isWilderness,landscapeAt,CITY_PLAZAS,nearestHub,CITY_HUBS} from './regions.js';
 import {placeAt} from './places.js';
 import {ruralHeight,ruralRoadHeight,regionalRoadHeight,ruralRoadCurve,ruralRoadDistance,riverCenter,riverZCenter,riverDistance,cityTerrainHeight,surfaceHeight} from './rural.js';
-import {interiorRoadDistance,interiorSegmentsAt,interiorJunctions} from './interior.js';
+import {interiorRoadDistance,interiorSegmentsAt,interiorJunctions,centerUrbanLots} from './interior.js';
 import {regionalSegmentsAt} from './regional.js';
 function elevateCityMesh(m,i,j,worldSeed){for(let at=0;at<m.data.length;at+=6)m.data[at+1]+=cityTerrainHeight(worldSeed,i*60+m.data[at],j*60+m.data[at+2]);return m}
 function ruralDistrict(i,j,seed,worldSeed,cityModels){
@@ -254,6 +254,56 @@ function civicCampus(m,name,cityModels){
     signText(m,'DELEGACIA',[30,6.8,12.0],[1,0],.19);
   }
 }
+function centerStructure(m,lot,worldSeed){
+  const {box,quad,triangle,beam}=m,x=lot.x,z=lot.z,w=lot.width,d=lot.depth,front=z-d/2-.12;
+  const houseWalls=['#e8d5b6','#d6b08a','#e6c7a1','#d9c9a7','#c4d0c0'];
+  const roofs=['#a84f39','#bb6447','#8f493c','#c1774c'];
+  if(lot.kind==='house'){
+    const wall=houseWalls[Math.floor(lot.rank*houseWalls.length)],roof=roofs[Math.floor((lot.rank*13%1)*roofs.length)];
+    const floors=lot.rank>.72?2:1,height=floors===2?6.1:4.3,top=.34+height,ridge=top+1.45;
+    box(x,.12,z,w+1.6,.24,d+1.6,'#b9aa8d');
+    box(x,.28,z,w,height,d,wall);
+    quad([x-w/2,top,z-d/2],[x-w/2,ridge,z],[x+w/2,ridge,z],[x+w/2,top,z-d/2],roof);
+    quad([x-w/2,top,z+d/2],[x+w/2,top,z+d/2],[x+w/2,ridge,z],[x-w/2,ridge,z],roof);
+    triangle([x-w/2,top,z-d/2],[x-w/2,ridge,z],[x-w/2,top,z+d/2],wall);
+    triangle([x+w/2,top,z-d/2],[x+w/2,top,z+d/2],[x+w/2,ridge,z],wall);
+    box(x,1.34,front,.95,2.05,.2,'#725343');
+    box(x+.27,1.4,front-.12,.07,.07,.05,'#d8b968');
+    for(const side of [-1,1]){
+      box(x+side*w*.27,1.75,front,1.35,1.25,.2,'#52717a');
+      box(x+side*w*.27,1.75,front-.13,1.48,.1,.08,'#eee2c7');
+      box(x+side*w*.27,1.75,front-.13,.1,1.35,.08,'#eee2c7');
+      box(x+side*w*.27,.31,z+d*.2,1.35,1.25,.2,'#52717a');
+    }
+    box(x,.48,front-.8,2.4,.16,1.35,'#d5c7ad');
+    return;
+  }
+  const tower=lot.radius<150;
+  const floors=tower?9+Math.floor(lot.rank*5):4+Math.floor(lot.rank*5),height=floors*3.15,top=.38+height;
+  const facades=['#c6c6b9','#d9c7a9','#b9cbc4','#c8b1a0','#b9c2c4','#d9d4c6'];
+  const trims=['#d2b277','#819a91','#d1d4cc','#a66e56'];
+  const facade=facades[Math.floor(lot.rank*facades.length)],trim=trims[Math.floor((lot.rank*7%1)*trims.length)];
+  box(x,.12,z,w+1.8,.24,d+1.8,'#aaa89d');
+  box(x,.35,z,w,height,d,facade);
+  box(x,top,z,w+.6,.38,d+.6,trim);
+  const windowRows=Math.min(floors-1,12);
+  for(let floor=0;floor<windowRows;floor++){
+    const y=1.05+floor*3.15;
+    for(const offset of [-.3,0,.3]){
+      box(x+w*offset,y,front,Math.max(1.25,w*.18),1.55,.18,'#46636e');
+      box(x+w*offset,y+.82,front-.12,Math.max(1.3,w*.19),.1,.08,'#e3d7c1');
+      box(x+w*offset,y,front-.12,.08,1.62,.08,'#e3d7c1');
+      box(x+w/2+.1,y,z+d*offset,.18,1.55,Math.max(1.2,d*.18),'#46636e');
+    }
+    if(floor%2===1)box(x,.72+floor*3.15,z,w+.15,.18,d+.15,trim);
+  }
+  for(const side of [-1,1])box(x+side*(w/2+.1),1.4,z,.18,2.1,2.7,'#52717b');
+  box(x,top+.62,z,Math.min(w*.55,7),.85,Math.min(d*.55,7),'#a4a89f');
+  if(lot.label){
+    box(x,2.45,front-.25,w*.9,.62,.28,'#447469');
+    signText(m,lot.label,[x,2.28,front-.42],[1,0],lot.label.length>17?.075:.09);
+  }
+}
 function district(i,j,seed,worldSeed,cityModels) {
   const m=mesh(), {box,quad,triangle,beam,oval}=m;
   const rnd=(a,b)=>hash(i*53+a,j*61+b,seed);
@@ -312,6 +362,14 @@ function district(i,j,seed,worldSeed,cityModels) {
     civicCampus(m,landmark,cityModels);
     return elevateCityMesh(m,i,j,worldSeed);
   }
+  if(region===5){
+    for(const lot of centerUrbanLots(worldSeed,i,j))centerStructure(m,lot,worldSeed);
+    for(const [x,z] of [[9.5,30],[30,9.5],[50.5,30],[30,50.5]]){
+      box(x,.26,z,1.5,.14,1.5,'#8e9373');beam([x,.4,z],[x,3.5,z],.22,'#876c52');oval(x,4.1,z,1.12,1.65,1.12,'#578c66');oval(x+.35,4.8,z+.2,.85,1.05,.85,'#78a76c');
+    }
+    if(i===0&&j===0)signText(m,'CENTRO NOVO',[30,2.3,8.1],[1,0]);
+    return elevateCityMesh(m,i,j,worldSeed);
+  }
   for(let iz=0;iz<2;iz++) for(let ix=0;ix<2;ix++) {
     const id=ix+iz*2,irregular=true;
     const x=20+ix*20+(irregular?(rnd(id,31)-.5)*9:0),z=20+iz*20+(irregular?(rnd(id,32)-.5)*8:0);
@@ -323,7 +381,7 @@ function district(i,j,seed,worldSeed,cityModels) {
     if(region===5 && id>1 && rnd(id,33)>.72)continue;
     const stories=facility.includes('AEROPORTO')?2:facility.includes('ESCOLA')?2:facility.includes('HOSPITAL')?4:facility.includes('SHOPPING')?3:region===0?5+Math.floor(rnd(id,3)*11):region===3?1+Math.floor(rnd(id,3)*2):region===4?2+Math.floor(rnd(id,3)*3):region===5?2:1+Math.floor(rnd(id,3)**1.6*5),h=3.4*stories;
     const assetName=cityBuildingAsset(region,facility,rnd,id);
-    if(assetName&&appendCityAsset(m,cityModels,assetName,x,.26,z,w*.9,l*.9,(rnd(id,11)-.5)*.18))continue;
+    if(assetName&&appendCityAsset(m,cityModels,assetName,x,.26,z,w*.9,l*.9,0))continue;
     const wall=facility.includes('HOSPITAL')?'#dfe8e6':facility.includes('ESCOLA')?'#e2c893':facility.includes('SHOPPING')?'#91afb8':facility.includes('AEROPORTO')?'#b5c6c6':walls[Math.floor(rnd(id,4)*walls.length)], shop=shops[Math.floor(rnd(id,5)*shops.length)];
     box(x,.26,z,w,h,l,wall);
     if(facility.includes('HOSPITAL')){
