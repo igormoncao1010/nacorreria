@@ -30,6 +30,31 @@ const definitions=[
   {kind:'street',width:7,points:[[140,246],[166,304],[218,326]]},
   {kind:'street',width:7,points:[[224,220],[276,266],[292,330]]}
 ];
+// Centro Novo uses compact urban blocks inspired by the supplied references:
+// connected avenues, local streets and a few short service streets.
+const centerDefinitions=[];
+for(let index=-3;index<=3;index++){
+  const offset=index*120,arterial=index===0||Math.abs(index)===2,width=arterial?10:6.6;
+  const points=[-420,-315,-210,-105,0,105,210,315,420].map((x,step)=>[
+    x,
+    offset+(index===-1&&step>5?12:index===2&&step<2?-10:0)+(step===4?(index%2?5:-5):0)
+  ]);
+  centerDefinitions.push({kind:arterial?'avenue':'street',width,points});
+}
+for(let index=-3;index<=3;index++){
+  const offset=index*120,arterial=index===0||Math.abs(index)===2,width=arterial?10:6.6;
+  const points=[-420,-315,-210,-105,0,105,210,315,420].map((z,step)=>[
+    offset+(index===-2&&step>5?-11:index===1&&step<2?9:0)+(step===4?(index%2?4:-4):0),
+    z
+  ]);
+  centerDefinitions.push({kind:arterial?'avenue':'street',width,points});
+}
+centerDefinitions.push(
+  {kind:'street',width:6.2,points:[[-420,-55],[-348,-70],[-300,-62]]},
+  {kind:'street',width:6.2,points:[[420,68],[350,78],[300,66]]},
+  {kind:'avenue',width:8,points:[[-405,390],[-318,325],[-238,266],[-172,185]]},
+  {kind:'avenue',width:8,points:[[405,-390],[318,-325],[238,-266],[172,-185]]}
+);
 const junctionsByCity=new Map();
 
 const split=(road,centerX,centerZ)=>{
@@ -50,7 +75,8 @@ export function interiorRoadNetwork(seed,chunkX,chunkZ){
   const centerX=hub.x*BLOCK+30,centerZ=hub.z*BLOCK+30;
   const scale=hub.scale||1,cos=Math.cos(hub.rotation||0),sin=Math.sin(hub.rotation||0);
   const point=([x,z])=>({x:centerX+(x*cos-z*sin)*scale,z:centerZ+(x*sin+z*cos)*scale});
-  const roads=definitions.map(road=>({...road,width:road.width*scale,points:road.points.map(point)}));
+  const selectedDefinitions=hub.id==='centro'?centerDefinitions:definitions;
+  const roads=selectedDefinitions.map(road=>({...road,width:road.width*scale,points:road.points.map(point)}));
   const segments=[];
   for(const road of roads)for(let i=1;i<road.points.length;i++){
     const a=road.points[i-1],b=road.points[i],length=Math.hypot(b.x-a.x,b.z-a.z),parts=Math.ceil(length/42);
@@ -71,7 +97,7 @@ export function interiorJunctions(seed,chunkX,chunkZ){
       if(Math.abs(den)<.001)continue;
       const qx=c.x-a.x,qz=c.z-a.z,t=(qx*sz-qz*sx)/den,u=(qx*rz-qz*rx)/den;
       if(t<0||t>1||u<0||u>1)continue;
-      const point={x:a.x+t*rx,z:a.z+t*rz,angle:Math.atan2(rx,rz),width:Math.max(roadA.width,roadB.width)};
+      const point={x:a.x+t*rx,z:a.z+t*rz,angle:Math.atan2(rx,rz),crossAngle:Math.atan2(sx,sz),width:Math.max(roadA.width,roadB.width),widthA:roadA.width,widthB:roadB.width};
       if(result.some(other=>Math.hypot(point.x-other.x,point.z-other.z)<18))continue;
       result.push(point);
     }

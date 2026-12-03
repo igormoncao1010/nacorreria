@@ -13,7 +13,8 @@ export const CITY_HUBS=[
   {id:'sol',name:'Cidade do Sol',x:-40,z:40,region:3,scale:.86,rotation:Math.PI,gridX:3,gridZ:13}
 ];
 export const CITY_PLAZAS=[
-  {city:'centro',dx:0,dz:-2},{city:'aurora',dx:-2,dz:3},{city:'cima',dx:-2,dz:-2},{city:'sol',dx:0,dz:-1}
+  {city:'centro',dx:1,dz:1},{city:'centro',dx:-2,dz:1},{city:'centro',dx:2,dz:-1},
+  {city:'aurora',dx:-2,dz:3},{city:'cima',dx:-2,dz:-2},{city:'sol',dx:0,dz:-1}
 ];
 export const REGION_ANCHORS=[
   {id:'mountains',label:'Montanhas',gridX:1.5,gridZ:1.5,kind:'mountains'},

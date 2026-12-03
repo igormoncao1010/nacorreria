@@ -276,13 +276,30 @@ function district(i,j,seed,worldSeed,cityModels) {
       const dx=segment.bx-segment.ax,dz=segment.bz-segment.az,length=Math.hypot(dx,dz)||1,nx=-dz/length*segment.width,nz=dx/length*segment.width;
       const ax=segment.ax-ox,az=segment.az-oz,bx=segment.bx-ox,bz=segment.bz-oz;
       const color=segment.kind==='highway'?'#444b49':segment.kind==='avenue'?'#53534d':'#665f54';
+      const sidewalk=segment.kind==='street'?'#c8c7bd':'#d0cdc2',sx=-dz/length,sz=dx/length;
+      for(const side of [-1,1]){
+        const inner=segment.width,outer=inner+2.5,ix=sx*inner*side,iz=sz*inner*side,ex=sx*outer*side,ez=sz*outer*side;
+        quad([ax+ix,.042,az+iz],[bx+ix,.042,bz+iz],[bx+ex,.042,bz+ez],[ax+ex,.042,az+ez],sidewalk);
+      }
       quad([ax+nx,.025,az+nz],[bx+nx,.025,bz+nz],[bx-nx,.025,bz-nz],[ax-nx,.025,az-nz],color);
       if(segment.kind!=='street')beam([ax,.045,az],[bx,.045,bz],.065,'#e7c766');
+    }
+    for(const junction of interiorJunctions(worldSeed,i,j)){
+      if(Math.floor(junction.x/60)!==i||Math.floor(junction.z/60)!==j)continue;
+      for(const angle of [junction.angle,junction.crossAngle])for(const side of [-1,1]){
+        const ux=Math.sin(angle),uz=Math.cos(angle),px=Math.cos(angle),pz=-Math.sin(angle),distance=junction.width+2.4;
+        const cx=junction.x+ux*distance*side-ox,cz=junction.z+uz*distance*side-oz;
+        const halfAcross=junction.width*.82,count=Math.max(5,Math.floor(junction.width/1.15));
+        for(let stripe=0;stripe<count;stripe++){
+          const across=(stripe/(count-1)*2-1)*halfAcross,sx=cx+px*across,sz=cz+pz*across,halfDepth=.48;
+          quad([sx-ux*halfDepth,.085,sz-uz*halfDepth],[sx+ux*halfDepth,.085,sz+uz*halfDepth],[sx+ux*halfDepth+px*.67,.085,sz+uz*halfDepth+pz*.67],[sx-ux*halfDepth+px*.67,.085,sz-uz*halfDepth+pz*.67],'#f3f0e4');
+        }
+      }
     }
   }
   if(region===4){for(let k=0;k<18;k++){const p=12+rnd(k,29)*35;box(p,.012,2+rnd(k,30)*3,.7,.012,.5,k%2?'#b99d78':'#826b4f')}}
   if(region===2){for(let k=0;k<4;k++)oval(19+k*8,.24,21+k*6,4,.05,3,'#688d84',8)}
-  const cityHub=nearestHub(i,j),plazaDef=CITY_PLAZAS.find(item=>item.city===cityHub.id),plaza=plazaDef&&i===cityHub.x+plazaDef.dx&&j===cityHub.z+plazaDef.dz;
+  const cityHub=nearestHub(i,j),plaza=CITY_PLAZAS.some(item=>item.city===cityHub.id&&i===cityHub.x+item.dx&&j===cityHub.z+item.dz);
   if(plaza){
     quad([20,.055,20],[40,.055,20],[40,.055,40],[20,.055,40],'#79a660');
     appendCityAsset(m,cityModels,'park_a',30,.06,30,20,20);
@@ -303,7 +320,7 @@ function district(i,j,seed,worldSeed,cityModels) {
     if(interiorRoadDistance(worldSeed,i*60+x,j*60+z)<Math.max(w,l)*.62+4)continue;
     if(landmark.includes('AEROPORTO')&&id>1)continue;
     if(region===3 && id>1 && rnd(id,33)>.42)continue;
-    if(region===5 && id>1)continue;
+    if(region===5 && id>1 && rnd(id,33)>.72)continue;
     const stories=facility.includes('AEROPORTO')?2:facility.includes('ESCOLA')?2:facility.includes('HOSPITAL')?4:facility.includes('SHOPPING')?3:region===0?5+Math.floor(rnd(id,3)*11):region===3?1+Math.floor(rnd(id,3)*2):region===4?2+Math.floor(rnd(id,3)*3):region===5?2:1+Math.floor(rnd(id,3)**1.6*5),h=3.4*stories;
     const assetName=cityBuildingAsset(region,facility,rnd,id);
     if(assetName&&appendCityAsset(m,cityModels,assetName,x,.26,z,w*.9,l*.9,(rnd(id,11)-.5)*.18))continue;
